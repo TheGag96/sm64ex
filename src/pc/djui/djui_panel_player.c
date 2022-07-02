@@ -43,8 +43,10 @@ void djui_panel_player_value_changed(UNUSED struct DjuiBase* caller) {
     if (configPlayerModel >= CT_MAX) { configPlayerModel = 0; }
     if (gNetworkPlayers[0].overrideModelIndex   == gNetworkPlayers[0].modelIndex)   { gNetworkPlayers[0].overrideModelIndex   = configPlayerModel;   }
     if (gNetworkPlayers[0].overridePaletteIndex == gNetworkPlayers[0].paletteIndex) { gNetworkPlayers[0].overridePaletteIndex = configPlayerPalette; }
+    if (memcmp(&gNetworkPlayers[0].overridePalette, &gNetworkPlayers[0].palette, sizeof(struct PlayerPalette)) == 0) { gNetworkPlayers[0].overridePalette = configPlayerPaletteReal; }
     gNetworkPlayers[0].modelIndex   = configPlayerModel;
     gNetworkPlayers[0].paletteIndex = configPlayerPalette;
+    gNetworkPlayers[0].palette      = configPlayerPaletteReal;
     network_player_update_model(0);
 
     if (gNetworkType != NT_NONE) {

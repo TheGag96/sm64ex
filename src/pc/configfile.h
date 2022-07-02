@@ -2,6 +2,7 @@
 #define CONFIGFILE_H
 
 #include <stdbool.h>
+#include "PR/ultratypes.h"
 
 #define CONFIGFILE_DEFAULT "sm64config.txt"
 
@@ -21,6 +22,13 @@ typedef struct {
     bool exiting_fullscreen;
     bool settings_changed;
 } ConfigWindow;
+
+struct PlayerPalette { //TODO GAG: Move?
+    //rgb
+    u8 shirt[3], pants[3], gloves[3], shoes[3];
+};
+
+extern const struct PlayerPalette DEFAULT_MARIO_PALETTE; //TODO: Make const?? Remove??
 
 extern ConfigWindow configWindow;
 extern unsigned int configFiltering;
@@ -89,6 +97,7 @@ extern unsigned int configNetworkSystem;
 extern char         configPlayerName[];
 extern unsigned int configPlayerModel;
 extern unsigned int configPlayerPalette;
+extern struct PlayerPalette configPlayerPaletteReal; //TODO GAG: Rename
 extern bool         configUncappedFramerate;
 extern unsigned int configFrameLimit;
 extern unsigned int configDrawDistance;

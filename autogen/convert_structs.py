@@ -64,7 +64,14 @@ override_field_types = {
 }
 
 override_field_mutable = {
-    "NetworkPlayer": [ "overrideModelIndex", "overridePaletteIndex" ],
+    "NetworkPlayer": [
+        "overrideModelIndex",
+        "overridePaletteIndex",
+        "overridePalette_S_R", "overridePalette_S_G", "overridePalette_S_B",
+        "overridePalette_P_R", "overridePalette_P_G", "overridePalette_P_B"
+        "overridePalette_G_R", "overridePalette_G_G", "overridePalette_G_B"
+        "overridePalette_H_R", "overridePalette_H_G", "overridePalette_H_B"
+    ],
 }
 
 override_field_invisible = {
