@@ -786,8 +786,8 @@
 --- @field public name string
 --- @field public onRxSeqId integer
 --- @field public overrideModelIndex integer
---- @field public overridePaletteIndex integer
---- @field public paletteIndex integer
+--- @field public overridePalette PlayerPalette
+--- @field public palette PlayerPalette
 --- @field public type integer
 
 --- @class Object
@@ -1601,6 +1601,8 @@
 --- @field public prevFloorHeight number
 --- @field public prevFloorType integer
 --- @field public waterHeight number
+
+--- @class PlayerPalette
 
 --- @class RayIntersectionInfo
 --- @field public hitPos Vec3f

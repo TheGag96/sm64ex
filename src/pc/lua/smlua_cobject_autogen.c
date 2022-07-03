@@ -891,59 +891,35 @@ static struct LuaObjectField sModeTransitionInfoFields[LUA_MODE_TRANSITION_INFO_
     { "transitionStart", LVT_COBJECT, offsetof(struct ModeTransitionInfo, transitionStart), true,  LOT_LINEARTRANSITIONPOINT },
 };
 
-#define LUA_NETWORK_PLAYER_FIELD_COUNT 49
+#define LUA_NETWORK_PLAYER_FIELD_COUNT 25
 static struct LuaObjectField sNetworkPlayerFields[LUA_NETWORK_PLAYER_FIELD_COUNT] = {
-    { "connected",               LVT_BOOL,   offsetof(struct NetworkPlayer, connected),                                                    true,  LOT_NONE },
-    { "currActNum",              LVT_S16,    offsetof(struct NetworkPlayer, currActNum),                                                   true,  LOT_NONE },
-    { "currAreaIndex",           LVT_S16,    offsetof(struct NetworkPlayer, currAreaIndex),                                                true,  LOT_NONE },
-    { "currAreaSyncValid",       LVT_BOOL,   offsetof(struct NetworkPlayer, currAreaSyncValid),                                            true,  LOT_NONE },
-    { "currCourseNum",           LVT_S16,    offsetof(struct NetworkPlayer, currCourseNum),                                                true,  LOT_NONE },
-    { "currLevelAreaSeqId",      LVT_U16,    offsetof(struct NetworkPlayer, currLevelAreaSeqId),                                           true,  LOT_NONE },
-    { "currLevelNum",            LVT_S16,    offsetof(struct NetworkPlayer, currLevelNum),                                                 true,  LOT_NONE },
-    { "currLevelSyncValid",      LVT_BOOL,   offsetof(struct NetworkPlayer, currLevelSyncValid),                                           true,  LOT_NONE },
-    { "description",             LVT_STRING, offsetof(struct NetworkPlayer, description),                                                  true,  LOT_NONE },
-    { "descriptionA",            LVT_U8,     offsetof(struct NetworkPlayer, descriptionA),                                                 true,  LOT_NONE },
-    { "descriptionB",            LVT_U8,     offsetof(struct NetworkPlayer, descriptionB),                                                 true,  LOT_NONE },
-    { "descriptionG",            LVT_U8,     offsetof(struct NetworkPlayer, descriptionG),                                                 true,  LOT_NONE },
-    { "descriptionR",            LVT_U8,     offsetof(struct NetworkPlayer, descriptionR),                                                 true,  LOT_NONE },
-    { "fadeOpacity",             LVT_U8,     offsetof(struct NetworkPlayer, fadeOpacity),                                                  true,  LOT_NONE },
-    { "globalIndex",             LVT_U8,     offsetof(struct NetworkPlayer, globalIndex),                                                  true,  LOT_NONE },
-    { "lastReceived",            LVT_F32,    offsetof(struct NetworkPlayer, lastReceived),                                                 true,  LOT_NONE },
-    { "lastSent",                LVT_F32,    offsetof(struct NetworkPlayer, lastSent),                                                     true,  LOT_NONE },
-    { "localIndex",              LVT_U8,     offsetof(struct NetworkPlayer, localIndex),                                                   true,  LOT_NONE },
-    { "modelIndex",              LVT_U8,     offsetof(struct NetworkPlayer, modelIndex),                                                   true,  LOT_NONE },
-    { "name",                    LVT_STRING, offsetof(struct NetworkPlayer, name),                                                         true,  LOT_NONE },
-    { "onRxSeqId",               LVT_U8,     offsetof(struct NetworkPlayer, onRxSeqId),                                                    true,  LOT_NONE },
-    { "overrideModelIndex",      LVT_U8,     offsetof(struct NetworkPlayer, overrideModelIndex),                                           false, LOT_NONE },
-    { "overridePaletteIndex",    LVT_U8,     offsetof(struct NetworkPlayer, overridePaletteIndex),                                         false, LOT_NONE },
-    { "overridePalette_S_R",     LVT_U8,     offsetof(struct NetworkPlayer, overridePalette) + offsetof(struct PlayerPalette, shirt)  + 0, false, LOT_NONE }, //TODO GAG: Figure out how to do array...
-    { "overridePalette_S_G",     LVT_U8,     offsetof(struct NetworkPlayer, overridePalette) + offsetof(struct PlayerPalette, shirt)  + 1, false, LOT_NONE },
-    { "overridePalette_S_B",     LVT_U8,     offsetof(struct NetworkPlayer, overridePalette) + offsetof(struct PlayerPalette, shirt)  + 2, false, LOT_NONE },
-    { "overridePalette_P_R",     LVT_U8,     offsetof(struct NetworkPlayer, overridePalette) + offsetof(struct PlayerPalette, pants)  + 0, false, LOT_NONE },
-    { "overridePalette_P_G",     LVT_U8,     offsetof(struct NetworkPlayer, overridePalette) + offsetof(struct PlayerPalette, pants)  + 1, false, LOT_NONE },
-    { "overridePalette_P_B",     LVT_U8,     offsetof(struct NetworkPlayer, overridePalette) + offsetof(struct PlayerPalette, pants)  + 2, false, LOT_NONE },
-    { "overridePalette_G_R",     LVT_U8,     offsetof(struct NetworkPlayer, overridePalette) + offsetof(struct PlayerPalette, gloves) + 0, false, LOT_NONE },
-    { "overridePalette_G_G",     LVT_U8,     offsetof(struct NetworkPlayer, overridePalette) + offsetof(struct PlayerPalette, gloves) + 1, false, LOT_NONE },
-    { "overridePalette_G_B",     LVT_U8,     offsetof(struct NetworkPlayer, overridePalette) + offsetof(struct PlayerPalette, gloves) + 2, false, LOT_NONE },
-    { "overridePalette_H_R",     LVT_U8,     offsetof(struct NetworkPlayer, overridePalette) + offsetof(struct PlayerPalette, shoes)  + 0, false, LOT_NONE },
-    { "overridePalette_H_G",     LVT_U8,     offsetof(struct NetworkPlayer, overridePalette) + offsetof(struct PlayerPalette, shoes)  + 1, false, LOT_NONE },
-    { "overridePalette_H_B",     LVT_U8,     offsetof(struct NetworkPlayer, overridePalette) + offsetof(struct PlayerPalette, shoes)  + 2, false, LOT_NONE },
-    { "paletteIndex",            LVT_U8,     offsetof(struct NetworkPlayer, paletteIndex),                                                 true,  LOT_NONE },
-    { "palette_S_R",             LVT_U8,     offsetof(struct NetworkPlayer, palette) + offsetof(struct PlayerPalette, shirt)  + 0,         true,  LOT_NONE },
-    { "palette_S_G",             LVT_U8,     offsetof(struct NetworkPlayer, palette) + offsetof(struct PlayerPalette, shirt)  + 1,         true,  LOT_NONE },
-    { "palette_S_B",             LVT_U8,     offsetof(struct NetworkPlayer, palette) + offsetof(struct PlayerPalette, shirt)  + 2,         true,  LOT_NONE },
-    { "palette_P_R",             LVT_U8,     offsetof(struct NetworkPlayer, palette) + offsetof(struct PlayerPalette, pants)  + 0,         true,  LOT_NONE },
-    { "palette_P_G",             LVT_U8,     offsetof(struct NetworkPlayer, palette) + offsetof(struct PlayerPalette, pants)  + 1,         true,  LOT_NONE },
-    { "palette_P_B",             LVT_U8,     offsetof(struct NetworkPlayer, palette) + offsetof(struct PlayerPalette, pants)  + 2,         true,  LOT_NONE },
-    { "palette_G_R",             LVT_U8,     offsetof(struct NetworkPlayer, palette) + offsetof(struct PlayerPalette, gloves) + 0,         true,  LOT_NONE },
-    { "palette_G_G",             LVT_U8,     offsetof(struct NetworkPlayer, palette) + offsetof(struct PlayerPalette, gloves) + 1,         true,  LOT_NONE },
-    { "palette_G_B",             LVT_U8,     offsetof(struct NetworkPlayer, palette) + offsetof(struct PlayerPalette, gloves) + 2,         true,  LOT_NONE },
-    { "palette_H_R",             LVT_U8,     offsetof(struct NetworkPlayer, palette) + offsetof(struct PlayerPalette, shoes)  + 0,         true,  LOT_NONE },
-    { "palette_H_G",             LVT_U8,     offsetof(struct NetworkPlayer, palette) + offsetof(struct PlayerPalette, shoes)  + 1,         true,  LOT_NONE },
-    { "palette_H_B",             LVT_U8,     offsetof(struct NetworkPlayer, palette) + offsetof(struct PlayerPalette, shoes)  + 2,         true,  LOT_NONE },
-//  { "rxPacketHash",            LOT_???,    offsetof(struct NetworkPlayer, rxPacketHash),                                                 true,  LOT_???  }, <--- UNIMPLEMENTED
-//  { "rxSeqIds",                LOT_???,    offsetof(struct NetworkPlayer, rxSeqIds),                                                     true,  LOT_???  }, <--- UNIMPLEMENTED
-    { "type",                    LVT_U8,     offsetof(struct NetworkPlayer, type),                                                         true,  LOT_NONE },
+    { "connected",          LVT_BOOL,    offsetof(struct NetworkPlayer, connected),          true,  LOT_NONE          },
+    { "currActNum",         LVT_S16,     offsetof(struct NetworkPlayer, currActNum),         true,  LOT_NONE          },
+    { "currAreaIndex",      LVT_S16,     offsetof(struct NetworkPlayer, currAreaIndex),      true,  LOT_NONE          },
+    { "currAreaSyncValid",  LVT_BOOL,    offsetof(struct NetworkPlayer, currAreaSyncValid),  true,  LOT_NONE          },
+    { "currCourseNum",      LVT_S16,     offsetof(struct NetworkPlayer, currCourseNum),      true,  LOT_NONE          },
+    { "currLevelAreaSeqId", LVT_U16,     offsetof(struct NetworkPlayer, currLevelAreaSeqId), true,  LOT_NONE          },
+    { "currLevelNum",       LVT_S16,     offsetof(struct NetworkPlayer, currLevelNum),       true,  LOT_NONE          },
+    { "currLevelSyncValid", LVT_BOOL,    offsetof(struct NetworkPlayer, currLevelSyncValid), true,  LOT_NONE          },
+    { "description",        LVT_STRING,  offsetof(struct NetworkPlayer, description),        true,  LOT_NONE          },
+    { "descriptionA",       LVT_U8,      offsetof(struct NetworkPlayer, descriptionA),       true,  LOT_NONE          },
+    { "descriptionB",       LVT_U8,      offsetof(struct NetworkPlayer, descriptionB),       true,  LOT_NONE          },
+    { "descriptionG",       LVT_U8,      offsetof(struct NetworkPlayer, descriptionG),       true,  LOT_NONE          },
+    { "descriptionR",       LVT_U8,      offsetof(struct NetworkPlayer, descriptionR),       true,  LOT_NONE          },
+    { "fadeOpacity",        LVT_U8,      offsetof(struct NetworkPlayer, fadeOpacity),        true,  LOT_NONE          },
+    { "globalIndex",        LVT_U8,      offsetof(struct NetworkPlayer, globalIndex),        true,  LOT_NONE          },
+    { "lastReceived",       LVT_F32,     offsetof(struct NetworkPlayer, lastReceived),       true,  LOT_NONE          },
+    { "lastSent",           LVT_F32,     offsetof(struct NetworkPlayer, lastSent),           true,  LOT_NONE          },
+    { "localIndex",         LVT_U8,      offsetof(struct NetworkPlayer, localIndex),         true,  LOT_NONE          },
+    { "modelIndex",         LVT_U8,      offsetof(struct NetworkPlayer, modelIndex),         true,  LOT_NONE          },
+    { "name",               LVT_STRING,  offsetof(struct NetworkPlayer, name),               true,  LOT_NONE          },
+    { "onRxSeqId",          LVT_U8,      offsetof(struct NetworkPlayer, onRxSeqId),          true,  LOT_NONE          },
+    { "overrideModelIndex", LVT_U8,      offsetof(struct NetworkPlayer, overrideModelIndex), false, LOT_NONE          },
+    { "overridePalette",    LVT_COBJECT, offsetof(struct NetworkPlayer, overridePalette),    false, LOT_PLAYERPALETTE },
+    { "palette",            LVT_COBJECT, offsetof(struct NetworkPlayer, palette),            true,  LOT_PLAYERPALETTE },
+//  { "rxPacketHash",       LOT_???,     offsetof(struct NetworkPlayer, rxPacketHash),       true,  LOT_???           }, <--- UNIMPLEMENTED
+//  { "rxSeqIds",           LOT_???,     offsetof(struct NetworkPlayer, rxSeqIds),           true,  LOT_???           }, <--- UNIMPLEMENTED
+    { "type",               LVT_U8,      offsetof(struct NetworkPlayer, type),               true,  LOT_NONE          },
 };
 
 #define LUA_OBJECT_FIELD_COUNT 755
@@ -1786,6 +1762,11 @@ static struct LuaObjectField sPlayerGeometryFields[LUA_PLAYER_GEOMETRY_FIELD_COU
     { "waterHeight",     LVT_F32,       offsetof(struct PlayerGeometry, waterHeight),     false, LOT_NONE    },
 };
 
+#define LUA_PLAYER_PALETTE_FIELD_COUNT 0
+static struct LuaObjectField sPlayerPaletteFields[LUA_PLAYER_PALETTE_FIELD_COUNT] = {
+//  { "shoes", LOT_???, offsetof(struct PlayerPalette, shoes), false, LOT_??? }, <--- UNIMPLEMENTED
+};
+
 #define LUA_RAY_INTERSECTION_INFO_FIELD_COUNT 2
 static struct LuaObjectField sRayIntersectionInfoFields[LUA_RAY_INTERSECTION_INFO_FIELD_COUNT] = {
     { "hitPos",  LVT_COBJECT,   offsetof(struct RayIntersectionInfo, hitPos),  true,  LOT_VEC3F   },
@@ -2050,6 +2031,7 @@ struct LuaObjectTable sLuaObjectAutogenTable[LOT_AUTOGEN_MAX - LOT_AUTOGEN_MIN] 
     { LOT_PARALLELTRACKINGPOINT,     sParallelTrackingPointFields,     LUA_PARALLEL_TRACKING_POINT_FIELD_COUNT      },
     { LOT_PLAYERCAMERASTATE,         sPlayerCameraStateFields,         LUA_PLAYER_CAMERA_STATE_FIELD_COUNT          },
     { LOT_PLAYERGEOMETRY,            sPlayerGeometryFields,            LUA_PLAYER_GEOMETRY_FIELD_COUNT              },
+    { LOT_PLAYERPALETTE,             sPlayerPaletteFields,             LUA_PLAYER_PALETTE_FIELD_COUNT               },
     { LOT_RAYINTERSECTIONINFO,       sRayIntersectionInfoFields,       LUA_RAY_INTERSECTION_INFO_FIELD_COUNT        },
     { LOT_SERVERSETTINGS,            sServerSettingsFields,            LUA_SERVER_SETTINGS_FIELD_COUNT              },
     { LOT_SOUNDSTATE,                sSoundStateFields,                LUA_SOUND_STATE_FIELD_COUNT                  },

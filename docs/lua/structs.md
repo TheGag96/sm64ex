@@ -48,6 +48,7 @@
 - [ParallelTrackingPoint](#ParallelTrackingPoint)
 - [PlayerCameraState](#PlayerCameraState)
 - [PlayerGeometry](#PlayerGeometry)
+- [PlayerPalette](#PlayerPalette)
 - [RayIntersectionInfo](#RayIntersectionInfo)
 - [SPTask](#SPTask)
 - [ServerSettings](#ServerSettings)
@@ -1123,8 +1124,8 @@
 | name | `string` | read-only |
 | onRxSeqId | `integer` | read-only |
 | overrideModelIndex | `integer` |  |
-| overridePaletteIndex | `integer` |  |
-| paletteIndex | `integer` | read-only |
+| overridePalette | [PlayerPalette](structs.md#PlayerPalette) |  |
+| palette | [PlayerPalette](structs.md#PlayerPalette) | read-only |
 | type | `integer` | read-only |
 
 [:arrow_up_small:](#)
@@ -2002,6 +2003,15 @@
 | prevFloorHeight | `number` |  |
 | prevFloorType | `integer` |  |
 | waterHeight | `number` |  |
+
+[:arrow_up_small:](#)
+
+<br />
+
+## [PlayerPalette](#PlayerPalette)
+
+| Field | Type | Access |
+| ----- | ---- | ------ |
 
 [:arrow_up_small:](#)
 

@@ -5,6 +5,10 @@
 #include "game/level_update.h"
 #include "game/area.h"
 
+#define PALETTE_CUSTOM PALETTE_PRESET_MAX
+
+static unsigned int sPalettePresetIndex = PALETTE_CUSTOM;
+
 static bool djui_panel_player_name_valid(char* buffer) {
     if (buffer[0] == '\0') { return false; }
     while (*buffer != '\0') {
@@ -40,13 +44,20 @@ static void djui_panel_player_name_on_focus_end(struct DjuiBase* caller) {
 }
 
 void djui_panel_player_value_changed(UNUSED struct DjuiBase* caller) {
+    if (sPalettePresetIndex == PALETTE_CUSTOM) return; //TODO GAG: Finish customization logic
+
+    struct PlayerPalette palette = gPalettePresets[sPalettePresetIndex];
+
     if (configPlayerModel >= CT_MAX) { configPlayerModel = 0; }
     if (gNetworkPlayers[0].overrideModelIndex   == gNetworkPlayers[0].modelIndex)   { gNetworkPlayers[0].overrideModelIndex   = configPlayerModel;   }
-    if (gNetworkPlayers[0].overridePaletteIndex == gNetworkPlayers[0].paletteIndex) { gNetworkPlayers[0].overridePaletteIndex = configPlayerPalette; }
-    if (memcmp(&gNetworkPlayers[0].overridePalette, &gNetworkPlayers[0].palette, sizeof(struct PlayerPalette)) == 0) { gNetworkPlayers[0].overridePalette = configPlayerPaletteReal; }
+
+    if (memcmp(&gNetworkPlayers[0].overridePalette, &gNetworkPlayers[0].palette, sizeof(struct PlayerPalette)) == 0) {
+        gNetworkPlayers[0].overridePalette = palette;
+    }
+
     gNetworkPlayers[0].modelIndex   = configPlayerModel;
-    gNetworkPlayers[0].paletteIndex = configPlayerPalette;
-    gNetworkPlayers[0].palette      = configPlayerPaletteReal;
+    gNetworkPlayers[0].palette      = palette;
+    configPlayerPalette             = palette;
     network_player_update_model(0);
 
     if (gNetworkType != NT_NONE) {
@@ -95,7 +106,7 @@ void djui_panel_player_create(struct DjuiBase* caller) {
         djui_base_set_size(&selectionbox1->base, 1.0f, 32);
         djui_interactable_hook_value_change(&selectionbox1->base, djui_panel_player_value_changed);
 
-        char* paletteChoices[PALETTE_MAX] = {
+        char* paletteChoices[PALETTE_PRESET_MAX+1] = {
             "Mario",
             "Luigi",
             "Waluigi",
@@ -128,8 +139,17 @@ void djui_panel_player_create(struct DjuiBase* caller) {
             "Bubblegum",
             "Ice Mario",
             "Ice Luigi",
+            "Custom",
         };
-        struct DjuiSelectionbox* selectionbox2 = djui_selectionbox_create(&body->base, "Palette", paletteChoices, PALETTE_MAX, &configPlayerPalette);
+
+        for (int i = 0; i < PALETTE_PRESET_MAX; i++) {
+            if (memcmp(&gNetworkPlayers[0].palette, &gPalettePresets[i], sizeof(struct PlayerPalette)) == 0) {
+                sPalettePresetIndex = i;
+                break;
+            }
+        }
+
+        struct DjuiSelectionbox* selectionbox2 = djui_selectionbox_create(&body->base, "Palette", paletteChoices, PALETTE_PRESET_MAX+1, &sPalettePresetIndex);
         djui_base_set_size_type(&selectionbox2->base, DJUI_SVT_RELATIVE, DJUI_SVT_ABSOLUTE);
         djui_base_set_size(&selectionbox2->base, 1.0f, 32);
         djui_interactable_hook_value_change(&selectionbox2->base, djui_panel_player_value_changed);

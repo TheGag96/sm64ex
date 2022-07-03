@@ -809,7 +809,7 @@
 <br />
 
 ## [characters.h](#characters.h)
-- PALETTE_MAX
+- PALETTE_PRESET_MAX
 
 ### [enum CharacterSound](#CharacterSound)
 | Identifier | Value |

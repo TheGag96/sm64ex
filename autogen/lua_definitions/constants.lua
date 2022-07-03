@@ -2523,7 +2523,7 @@ SHAKE_SHOCK = 10
 SHAKE_SMALL_DAMAGE = 3
 
 --- @type integer
-PALETTE_MAX = 32
+PALETTE_PRESET_MAX = 32
 
 --- @class CharacterSound
 

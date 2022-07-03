@@ -35,7 +35,6 @@ struct NetworkPlayer {
     u8 fadeOpacity;
     u8 onRxSeqId;
     u8 modelIndex;
-    u8 paletteIndex;
     struct PlayerPalette palette;
     char name[MAX_PLAYER_STRING+1];
 
@@ -46,7 +45,6 @@ struct NetworkPlayer {
     u8 descriptionA;
 
     u8 overrideModelIndex;
-    u8 overridePaletteIndex;
     struct PlayerPalette overridePalette;
 
     u16 rxSeqIds[MAX_RX_SEQ_IDS];
@@ -70,7 +68,7 @@ struct NetworkPlayer* get_network_player_smallest_global(void);
 
 void network_player_update(void);
 
-u8 network_player_connected(enum NetworkPlayerType type, u8 globalIndex, u8 modelIndex, u8 paletteIndex, const struct PlayerPalette* playerPalette, char* name);
+u8 network_player_connected(enum NetworkPlayerType type, u8 globalIndex, u8 modelIndex, const struct PlayerPalette* playerPalette, char* name);
 u8 network_player_disconnected(u8 globalIndex);
 
 void network_player_update_course_level(struct NetworkPlayer* np, s16 courseNum, s16 actNum, s16 levelNum, s16 areaIndex);
