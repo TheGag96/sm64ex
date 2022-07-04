@@ -28,7 +28,7 @@ void network_receive_player_settings(struct Packet* p) {
     u8 globalId;
     char playerName[MAX_PLAYER_STRING+1] = { 0 };
     u8 playerModel;
-    struct PlayerPalette playerPalette; //TODO GAG: Rename
+    struct PlayerPalette playerPalette;
 
     packet_read(p, &globalId, sizeof(u8));
     packet_read(p, &playerName, MAX_PLAYER_STRING * sizeof(u8));

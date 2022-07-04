@@ -54,7 +54,7 @@ enum UnlockDoorStarStates {
 };
 
 struct PlayerColor {
-    Lights1 shirt, pants, gloves, shoes;
+    Lights1 parts[NUM_PLAYER_PARTS];
 };
 
 /**
@@ -80,12 +80,11 @@ struct GraphNodeObject gMirrorMario[MAX_PLAYERS];  // copy of Mario's geo node f
 
 // ambient color is always half the diffuse color, so we can pull a macro
 #define PALETTE_TO_LIGHTS(palette) \
-    { \
-        gdSPDefLights1((palette.shirt[0]  >> 1), (palette.shirt[1]  >> 1), (palette.shirt[2]  >> 1), palette.shirt[0],  palette.shirt[1],  palette.shirt[2],  0x28, 0x28, 0x28), \
-        gdSPDefLights1((palette.pants[0]  >> 1), (palette.pants[1]  >> 1), (palette.pants[2]  >> 1), palette.pants[0],  palette.pants[1],  palette.pants[2],  0x28, 0x28, 0x28), \
-        gdSPDefLights1((palette.gloves[0] >> 1), (palette.gloves[1] >> 1), (palette.gloves[2] >> 1), palette.gloves[0], palette.gloves[1], palette.gloves[2], 0x28, 0x28, 0x28), \
-        gdSPDefLights1((palette.shoes[0]  >> 1), (palette.shoes[1]  >> 1), (palette.shoes[2]  >> 1), palette.shoes[0],  palette.shoes[1],  palette.shoes[2],  0x28, 0x28, 0x28), \
-    }
+    {{ \
+        gdSPDefLights1((palette.parts[SHIRT][0]  >> 1), (palette.parts[SHIRT][1]  >> 1), (palette.parts[SHIRT][2]  >> 1), palette.parts[SHIRT][0],  palette.parts[SHIRT][1],  palette.parts[SHIRT][2],  0x28, 0x28, 0x28), \
+        gdSPDefLights1((palette.parts[PANTS][0]  >> 1), (palette.parts[PANTS][1]  >> 1), (palette.parts[PANTS][2]  >> 1), palette.parts[PANTS][0],  palette.parts[PANTS][1],  palette.parts[PANTS][2],  0x28, 0x28, 0x28), \
+        gdSPDefLights1((palette.parts[GLOVES][0] >> 1), (palette.parts[GLOVES][1] >> 1), (palette.parts[GLOVES][2] >> 1), palette.parts[GLOVES][0], palette.parts[GLOVES][1], palette.parts[GLOVES][2], 0x28, 0x28, 0x28), \
+    }}
 
 struct PlayerColor gNetworkPlayerColors[MAX_PLAYERS];
 
@@ -767,12 +766,12 @@ Gfx* geo_mario_set_player_colors(s32 callContext, struct GraphNode* node, UNUSED
         if (gfx == NULL) { return NULL; }
         // put the player colors into lights 3, 4, 5, 6, 7, 8
         // they will be later copied to lights 1, 2 with gsSPCopyLightEXT
-        gSPLight(gfx + 0, &gNetworkPlayerColors[index].pants.l,  3);
-        gSPLight(gfx + 1, &gNetworkPlayerColors[index].pants.a,  4);
-        gSPLight(gfx + 2, &gNetworkPlayerColors[index].shirt.l,  5);
-        gSPLight(gfx + 3, &gNetworkPlayerColors[index].shirt.a,  6);
-        gSPLight(gfx + 4, &gNetworkPlayerColors[index].gloves.l, 7);
-        gSPLight(gfx + 5, &gNetworkPlayerColors[index].gloves.a, 8);
+        gSPLight(gfx + 0, &gNetworkPlayerColors[index].parts[PANTS].l,  3);
+        gSPLight(gfx + 1, &gNetworkPlayerColors[index].parts[PANTS].a,  4);
+        gSPLight(gfx + 2, &gNetworkPlayerColors[index].parts[SHIRT].l,  5);
+        gSPLight(gfx + 3, &gNetworkPlayerColors[index].parts[SHIRT].a,  6);
+        gSPLight(gfx + 4, &gNetworkPlayerColors[index].parts[GLOVES].l, 7);
+        gSPLight(gfx + 5, &gNetworkPlayerColors[index].parts[GLOVES].a, 8);
         gSPEndDisplayList(gfx + 8);
         u32 layer = LAYER_OPAQUE;
         if (asGenerated->parameter == 0) {
@@ -811,12 +810,12 @@ Gfx* geo_mario_cap_display_list(s32 callContext, struct GraphNode* node, UNUSED 
 
     // put the player colors into lights 3, 4, 5, 6, 7, 8
     // they will be later copied to lights 1, 2 with gsSPCopyLightEXT
-    gSPLight(onGfx++, &gNetworkPlayerColors[globalIndex].pants.l,  3);
-    gSPLight(onGfx++, &gNetworkPlayerColors[globalIndex].pants.a,  4);
-    gSPLight(onGfx++, &gNetworkPlayerColors[globalIndex].shirt.l,  5);
-    gSPLight(onGfx++, &gNetworkPlayerColors[globalIndex].shirt.a,  6);
-    gSPLight(onGfx++, &gNetworkPlayerColors[globalIndex].gloves.l, 7);
-    gSPLight(onGfx++, &gNetworkPlayerColors[globalIndex].gloves.a, 8);
+    gSPLight(onGfx++, &gNetworkPlayerColors[globalIndex].parts[PANTS].l,  3);
+    gSPLight(onGfx++, &gNetworkPlayerColors[globalIndex].parts[PANTS].a,  4);
+    gSPLight(onGfx++, &gNetworkPlayerColors[globalIndex].parts[SHIRT].l,  5);
+    gSPLight(onGfx++, &gNetworkPlayerColors[globalIndex].parts[SHIRT].a,  6);
+    gSPLight(onGfx++, &gNetworkPlayerColors[globalIndex].parts[GLOVES].l, 7);
+    gSPLight(onGfx++, &gNetworkPlayerColors[globalIndex].parts[GLOVES].a, 8);
     if (character->capEnemyGfx      != NULL) { gSPDisplayList(onGfx++, character->capEnemyGfx);      }
     if (character->capEnemyDecalGfx != NULL) { gSPDisplayList(onGfx++, character->capEnemyDecalGfx); }
     gSPEndDisplayList(onGfx++);

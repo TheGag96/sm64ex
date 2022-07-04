@@ -8,10 +8,6 @@
 
 #define PALETTE_CUSTOM PALETTE_PRESET_MAX
 
-typedef enum {
-    SHIRT, PANTS, GLOVES, NUM_PLAYER_PARTS
-} PlayerParts;
-
 static unsigned int sPalettePresetIndex = PALETTE_CUSTOM;
 static unsigned int sCurrentPlayerPart  = SHIRT;
 static unsigned int sSliderChannels[3]  = {0};
@@ -23,25 +19,12 @@ static struct DjuiInputbox* sHexColorTextBox;
 static struct DjuiSlider *sSliderR, *sSliderG, *sSliderB;
 
 static void djui_panel_player_edit_palette_update_hex_code_box() {
-    u8* partColor;
     char buf[7];
     static const char digitToChar[] = "0123456789abcdef";
 
-    switch (sCurrentPlayerPart) {
-        case SHIRT:
-            partColor = configPlayerPalette.shirt;
-            break;
-        case PANTS:
-            partColor = configPlayerPalette.pants;
-            break;
-        case GLOVES:
-            partColor = configPlayerPalette.gloves;
-            break;
-    }
-
     for (size_t i = 0; i < 3; i++) {
-        buf[2*i]   = digitToChar[partColor[i] >> 4];
-        buf[2*i+1] = digitToChar[partColor[i] & 0xF];
+        buf[2*i]   = digitToChar[configPlayerPalette.parts[sCurrentPlayerPart][i] >> 4];
+        buf[2*i+1] = digitToChar[configPlayerPalette.parts[sCurrentPlayerPart][i] & 0xF];
     }
 
     buf[6] = '\0';
@@ -63,17 +46,7 @@ static void djui_panel_player_edit_palette_update_palette_display() {
 }
 
 static void djui_panel_player_edit_palette_update_sliders() {
-    switch (sCurrentPlayerPart) {
-        case SHIRT:
-            for (int i = 0; i < 3; i++) sSliderChannels[i] = configPlayerPalette.shirt[i];
-            break;
-        case PANTS:
-            for (int i = 0; i < 3; i++) sSliderChannels[i] = configPlayerPalette.pants[i];
-            break;
-        case GLOVES:
-            for (int i = 0; i < 3; i++) sSliderChannels[i] = configPlayerPalette.gloves[i];
-            break;
-    }
+    for (int i = 0; i < 3; i++) sSliderChannels[i] = configPlayerPalette.parts[sCurrentPlayerPart][i];
 
     djui_slider_update_value(&sSliderR->base);
     djui_slider_update_value(&sSliderG->base);
@@ -91,7 +64,6 @@ static int char_to_hex_digit(char c) {
 
 static void djui_panel_player_edit_palette_hex_code_changed(struct DjuiBase* caller) {
     struct DjuiInputbox* input = (struct DjuiInputbox*) caller;
-    u8* partColor;
 
     for (int i = 0; i < 6; i++) {
         char c = input->buffer[i];
@@ -104,20 +76,9 @@ static void djui_panel_player_edit_palette_hex_code_changed(struct DjuiBase* cal
         if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return;
     }
 
-    switch (sCurrentPlayerPart) {
-        case SHIRT:
-            partColor = configPlayerPalette.shirt;
-            break;
-        case PANTS:
-            partColor = configPlayerPalette.pants;
-            break;
-        case GLOVES:
-            partColor = configPlayerPalette.gloves;
-            break;
-    }
-
     for (int i = 0; i < 3; i++) {
-        partColor[i] = (char_to_hex_digit(input->buffer[2*i]) << 4) | char_to_hex_digit(input->buffer[2*i] + 1);
+        configPlayerPalette.parts[sCurrentPlayerPart][i] = (char_to_hex_digit(input->buffer[2*i]) << 4) |
+                                                           char_to_hex_digit(input->buffer[2*i] + 1);
     }
 
     djui_panel_player_edit_palette_update_sliders();
@@ -126,17 +87,7 @@ static void djui_panel_player_edit_palette_hex_code_changed(struct DjuiBase* cal
 }
 
 static void djui_panel_player_edit_palette_slider_changed(UNUSED struct DjuiBase* caller, size_t index) {
-    switch (sCurrentPlayerPart) {
-        case SHIRT:
-            configPlayerPalette.shirt[index] = sSliderChannels[index];
-            break;
-        case PANTS:
-            configPlayerPalette.pants[index] = sSliderChannels[index];
-            break;
-        case GLOVES:
-            configPlayerPalette.gloves[index] = sSliderChannels[index];
-            break;
-    }
+    configPlayerPalette.parts[sCurrentPlayerPart][index] = sSliderChannels[index];
 
     djui_panel_player_edit_palette_update_hex_code_box();
     djui_panel_player_edit_palette_update_palette_display();
@@ -199,7 +150,7 @@ static void djui_panel_player_edit_palette_create(struct DjuiBase* caller) {
             djui_interactable_hook_value_change(&sHexColorTextBox->base, djui_panel_player_edit_palette_hex_code_changed);
         }
 
-        for (int i = 0; i < 3; i++) sSliderChannels[i] = configPlayerPalette.shirt[i];
+        for (int i = 0; i < 3; i++) sSliderChannels[i] = configPlayerPalette.parts[SHIRT][i];
 
         sSliderR = djui_slider_create(&body->base, "Red", &sSliderChannels[0], 0, 255);
         djui_base_set_size_type(&sSliderR->base, DJUI_SVT_RELATIVE, DJUI_SVT_ABSOLUTE);

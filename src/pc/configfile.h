@@ -90,7 +90,7 @@ extern unsigned int configStayInLevelAfterStar;
 extern unsigned int configNetworkSystem;
 extern char         configPlayerName[];
 extern unsigned int configPlayerModel;
-extern struct PlayerPalette configPlayerPalette; //TODO GAG: Rename
+extern struct PlayerPalette configPlayerPalette;
 extern bool         configUncappedFramerate;
 extern unsigned int configFrameLimit;
 extern unsigned int configDrawDistance;
