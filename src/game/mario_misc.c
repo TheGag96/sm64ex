@@ -762,7 +762,7 @@ Gfx* geo_mario_set_player_colors(s32 callContext, struct GraphNode* node, UNUSED
 
     if (callContext == GEO_CONTEXT_RENDER) {
         // extra players get last color
-        gfx = alloc_display_list(9 * sizeof(*gfx));
+        gfx = alloc_display_list(7 * sizeof(*gfx));
         if (gfx == NULL) { return NULL; }
         // put the player colors into lights 3, 4, 5, 6, 7, 8
         // they will be later copied to lights 1, 2 with gsSPCopyLightEXT
@@ -772,7 +772,7 @@ Gfx* geo_mario_set_player_colors(s32 callContext, struct GraphNode* node, UNUSED
         gSPLight(gfx + 3, &gNetworkPlayerColors[index].parts[SHIRT].a,  6);
         gSPLight(gfx + 4, &gNetworkPlayerColors[index].parts[GLOVES].l, 7);
         gSPLight(gfx + 5, &gNetworkPlayerColors[index].parts[GLOVES].a, 8);
-        gSPEndDisplayList(gfx + 8);
+        gSPEndDisplayList(gfx + 6);
         u32 layer = LAYER_OPAQUE;
         if (asGenerated->parameter == 0) {
             // put on transparent layer if vanish effect, opaque otherwise
@@ -801,7 +801,7 @@ Gfx* geo_mario_cap_display_list(s32 callContext, struct GraphNode* node, UNUSED 
     if (charIndex >= CT_MAX) { charIndex = 0; }
     struct Character* character = &gCharacters[charIndex];
 
-    u8 dpLength = 9;
+    u8 dpLength = 7;
     if (character->capEnemyGfx      != NULL) { dpLength++; }
     if (character->capEnemyDecalGfx != NULL) { dpLength++; }
     Gfx* gfx = alloc_display_list(dpLength * sizeof(*gfx));
