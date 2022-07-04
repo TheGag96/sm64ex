@@ -33,16 +33,11 @@ static void djui_panel_player_edit_palette_update_hex_code_box() {
 }
 
 static void djui_panel_player_edit_palette_update_palette_display() {
-    if (gNetworkPlayers[0].overrideModelIndex == gNetworkPlayers[0].modelIndex) {
-        gNetworkPlayers[0].overrideModelIndex   = configPlayerModel;
-    }
-
     if (memcmp(&gNetworkPlayers[0].overridePalette, &gNetworkPlayers[0].palette, sizeof(struct PlayerPalette)) == 0) {
         gNetworkPlayers[0].overridePalette = configPlayerPalette;
     }
 
-    gNetworkPlayers[0].modelIndex   = configPlayerModel;
-    gNetworkPlayers[0].palette      = configPlayerPalette;
+    gNetworkPlayers[0].palette = configPlayerPalette;
 }
 
 static void djui_panel_player_edit_palette_update_sliders() {
@@ -212,15 +207,15 @@ static void djui_panel_player_name_on_focus_end(struct DjuiBase* caller) {
 }
 
 static void djui_panel_player_value_changed(UNUSED struct DjuiBase* caller) {
-    if (sPalettePresetIndex == PALETTE_CUSTOM) return;
-
-    configPlayerPalette = gPalettePresets[sPalettePresetIndex];
-    djui_panel_player_edit_palette_update_palette_display();
+    if (sPalettePresetIndex != PALETTE_CUSTOM) {
+        configPlayerPalette = gPalettePresets[sPalettePresetIndex];
+        djui_panel_player_edit_palette_update_palette_display();
+    }
 
     if (configPlayerModel >= CT_MAX) { configPlayerModel = 0; }
-    if (gNetworkPlayers[0].overrideModelIndex   == gNetworkPlayers[0].modelIndex)   { gNetworkPlayers[0].overrideModelIndex   = configPlayerModel;   }
+    if (gNetworkPlayers[0].overrideModelIndex == gNetworkPlayers[0].modelIndex) { gNetworkPlayers[0].overrideModelIndex = configPlayerModel; }
 
-    gNetworkPlayers[0].modelIndex   = configPlayerModel;
+    gNetworkPlayers[0].modelIndex = configPlayerModel;
     network_player_update_model(0);
 
     if (gNetworkType != NT_NONE) {
