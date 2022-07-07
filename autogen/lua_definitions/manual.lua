@@ -71,9 +71,9 @@ function hook_event(hookEventType, func)
 end
 
 --- @param actionId integer
---- @param func fun(m:MarioState):integer
+--- @param funcTable table(fun(m:MarioState):integer)
 --- @param interactionType InteractionFlag
-function hook_mario_action(actionId, func, interactionType)
+function hook_mario_action(actionId, funcTable, interactionType)
     -- ...
 end
 
