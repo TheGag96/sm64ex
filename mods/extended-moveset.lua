@@ -479,8 +479,12 @@ function act_spin_jump(m)
     if (e.rotAngle < -0x10000) then e.rotAngle = e.rotAngle + 0x10000 end
     m.marioObj.header.gfx.angle.y = m.marioObj.header.gfx.angle.y + (e.rotAngle * spinDirFactor)
 
-    -- gravity
-    m.vel.y = m.vel.y + 2
+    m.actionTimer = m.actionTimer + 1
+
+    return false
+end
+
+function act_spin_jump_gravity(m)
     if (m.flags & MARIO_WING_CAP) ~= 0 and m.vel.y < 0.0 and (m.input & INPUT_A_DOWN) ~= 0 then
         m.marioBodyState.wingFlutter = 1
         m.vel.y = m.vel.y - 0.7
@@ -494,17 +498,15 @@ function act_spin_jump(m)
         if m.vel.y > 0 then
             m.vel.y = m.vel.y - 4
         else
-            m.vel.y = m.vel.y + 1.4
+            m.vel.y = m.vel.y - 1.4
         end
 
         if m.vel.y < -75.0 then
-            m.vel.y = -75.5
+            m.vel.y = -75.0
         end
     end
 
-    m.actionTimer = m.actionTimer + 1
-
-    return false
+    return 0
 end
 
 function act_spin_pound(m)
@@ -648,10 +650,15 @@ function act_wall_slide(m)
         return set_mario_action(m, ACT_FREEFALL, 0)
     end
 
-    -- gravity
-    m.vel.y = m.vel.y + 2
-
     return 0
+end
+
+function act_wall_slide_gravity(m)
+    m.vel.y = m.vel.y - 2
+
+    if m.vel.y < -15 then
+        m.vel.y = -15
+    end
 end
 
 ------------------------
@@ -1106,15 +1113,15 @@ hook_event(HOOK_BEFORE_MARIO_UPDATE, before_mario_update)
 hook_event(HOOK_MARIO_UPDATE, mario_update)
 hook_event(HOOK_ON_SET_MARIO_ACTION, mario_on_set_action)
 
-hook_mario_action(ACT_ROLL, act_roll)
-hook_mario_action(ACT_ROLL_AIR, act_roll_air)
-hook_mario_action(ACT_SPIN_JUMP, act_spin_jump)
-hook_mario_action(ACT_SPIN_POUND, act_spin_pound)
-hook_mario_action(ACT_SPIN_POUND_LAND, act_spin_pound_land)
-hook_mario_action(ACT_GROUND_POUND_JUMP, act_ground_pound_jump)
-hook_mario_action(ACT_WALL_SLIDE, act_wall_slide)
-hook_mario_action(ACT_WATER_GROUND_POUND, act_water_ground_pound)
-hook_mario_action(ACT_WATER_GROUND_POUND_LAND, act_water_ground_pound_land)
-hook_mario_action(ACT_WATER_GROUND_POUND_STROKE, act_water_ground_pound_stroke)
-hook_mario_action(ACT_WATER_GROUND_POUND_JUMP, act_water_ground_pound_jump)
-hook_mario_action(ACT_LEDGE_PARKOUR, act_ledge_parkour)
+hook_mario_action(ACT_ROLL,                      { every_frame = act_roll })
+hook_mario_action(ACT_ROLL_AIR,                  { every_frame = act_roll_air })
+hook_mario_action(ACT_SPIN_JUMP,                 { every_frame = act_spin_jump, gravity = act_spin_jump_gravity })
+hook_mario_action(ACT_SPIN_POUND,                { every_frame = act_spin_pound })
+hook_mario_action(ACT_SPIN_POUND_LAND,           { every_frame = act_spin_pound_land })
+hook_mario_action(ACT_GROUND_POUND_JUMP,         { every_frame = act_ground_pound_jump })
+hook_mario_action(ACT_WALL_SLIDE,                { every_frame = act_wall_slide, gravity = act_wall_slide_gravity })
+hook_mario_action(ACT_WATER_GROUND_POUND,        { every_frame = act_water_ground_pound })
+hook_mario_action(ACT_WATER_GROUND_POUND_LAND,   { every_frame = act_water_ground_pound_land })
+hook_mario_action(ACT_WATER_GROUND_POUND_STROKE, { every_frame = act_water_ground_pound_stroke })
+hook_mario_action(ACT_WATER_GROUND_POUND_JUMP,   { every_frame = act_water_ground_pound_jump })
+hook_mario_action(ACT_LEDGE_PARKOUR,             { every_frame = act_ledge_parkour })
