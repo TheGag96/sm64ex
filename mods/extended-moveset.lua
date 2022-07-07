@@ -117,7 +117,7 @@ function update_roll_sliding_angle(m, accel, lossFactor)
 
     -- HACK: instead of approaching slideYaw, just set faceAngle to it
     -- this is different than the original Extended Movement... just couldn't figure out the bug
-    m.faceAngle.y = m.slideYaw
+    -- m.faceAngle.y = m.slideYaw
 end
 
 function update_roll_sliding(m, stopSpeed)
@@ -196,7 +196,7 @@ function act_roll(m)
         return set_jumping_action(m, ACT_LONG_JUMP, 0)
     end
 
-    if (m.controller.buttonPressed & U_JPAD) ~= 0 and m.actionTimer > 0 then
+    if (m.controller.buttonPressed & X_BUTTON) ~= 0 and m.actionTimer > 0 then
         m.vel.y = 19.0
         play_mario_sound(m, SOUND_ACTION_TERRAIN_JUMP, 0)
 
@@ -305,7 +305,7 @@ function update_roll(m)
     end
 
     if m.action == ACT_CROUCHING then
-        if (m.controller.buttonPressed & U_JPAD) ~= 0 then
+        if (m.controller.buttonPressed & X_BUTTON) ~= 0 then
             m.vel.y = 19.0
             mario_set_forward_vel(m, 32.0)
             play_mario_sound(m, SOUND_ACTION_TERRAIN_JUMP, 0)
@@ -317,7 +317,7 @@ function update_roll(m)
     end
 
     if m.action == ACT_CROUCH_SLIDE then
-        if (m.controller.buttonPressed & U_JPAD) ~= 0 then
+        if (m.controller.buttonPressed & X_BUTTON) ~= 0 then
             m.vel.y = 19.0
             mario_set_forward_vel(m, math.max(32, m.forwardVel))
             play_mario_sound(m, SOUND_ACTION_TERRAIN_JUMP, 0)
@@ -329,7 +329,7 @@ function update_roll(m)
     end
 
     if m.action == ACT_GROUND_POUND_LAND then
-        if (m.controller.buttonPressed & U_JPAD) ~= 0 then
+        if (m.controller.buttonPressed & X_BUTTON) ~= 0 then
             mario_set_forward_vel(m, 60)
 
             play_sound(SOUND_ACTION_SPIN, m.marioObj.header.gfx.cameraToObject)
@@ -466,14 +466,6 @@ function act_spin_jump(m)
     common_air_action_step(m, ACT_DOUBLE_JUMP_LAND, MARIO_ANIM_TWIRL,
                            AIR_STEP_CHECK_HANG)
 
-    if (e.savedWallSlide == false) or (m.pos.y <= e.savedWallSlideHeight) then
-        -- set facing direction
-        -- not part of original Extended Moveset
-        local yawDiff = m.faceAngle.y - m.intendedYaw
-        e.rotAngle = e.rotAngle + yawDiff
-        m.faceAngle.y = m.intendedYaw
-    end
-
     e.rotAngle = e.rotAngle + 0x2867
     if (e.rotAngle >  0x10000) then e.rotAngle = e.rotAngle - 0x10000 end
     if (e.rotAngle < -0x10000) then e.rotAngle = e.rotAngle + 0x10000 end
@@ -588,7 +580,7 @@ function act_spin_pound_land(m)
             return set_jumping_action(m, ACT_GROUND_POUND_JUMP, 0)
         end
 
-        if (m.controller.buttonPressed & U_JPAD) ~= 0 then
+        if (m.controller.buttonPressed & X_BUTTON) ~= 0 then
             mario_set_forward_vel(m, 60)
 
             play_sound(SOUND_ACTION_SPIN, m.marioObj.header.gfx.cameraToObject)
@@ -972,6 +964,52 @@ function act_ground_pound_jump(m)
     return 0
 end
 
+-------------------------------------
+-- dive slide patched for dive hop --
+-------------------------------------
+
+function act_dive_slide(m)
+    if (m.input & INPUT_ABOVE_SLIDE) == 0 and (m.input & INPUT_A_PRESSED) ~= 0 then
+        queue_rumble_data_mario(m, 5, 80)
+        if m.forwardVel > 0 then
+            return set_mario_action(m, ACT_FORWARD_ROLLOUT, 0)
+        else
+            return set_mario_action(m, ACT_BACKWARD_ROLLOUT, 0)
+        end
+    end
+
+    if (m.input & INPUT_ABOVE_SLIDE) == 0 then
+        if (m.input & INPUT_B_PRESSED) ~= 0 then
+            -- dive hop
+            m.vel.y = 21.0
+            return set_mario_action(m, ACT_DIVE, 1)
+        end
+    end
+
+    play_mario_landing_sound_once(m, SOUND_ACTION_TERRAIN_BODY_HIT_GROUND)
+
+    --! If the dive slide ends on the same frame that we pick up on object,
+    -- Mario will not be in the dive slide action for the call to
+    -- mario_check_object_grab, and so will end up in the regular picking action,
+    -- rather than the picking up after dive action.
+
+    if update_sliding(m, 8.0) ~= 0 and is_anim_at_end(m) ~= 0 then
+        mario_set_forward_vel(m, 0.0)
+        set_mario_action(m, ACT_STOMACH_SLIDE_STOP, 0)
+    end
+
+    if mario_check_object_grab(m) ~= 0 then
+        mario_grab_used_object(m)
+        if m.heldObj ~= 0 then
+            m.marioBodyState.grabPos = GRAB_POS_LIGHT_OBJ
+        end
+        return true
+    end
+
+    common_slide_action(m, ACT_STOMACH_SLIDE_STOP, ACT_FREEFALL, MARIO_ANIM_DIVE)
+    return false
+end
+
 ---------------------------------------------------------
 
 function mario_on_set_action(m)
@@ -1041,15 +1079,6 @@ function mario_update(m)
     mario_update_spin_input(m)
     update_roll(m)
 
-    -- dive hop
-    if (m.input & INPUT_B_PRESSED) ~= 0 and (m.input & INPUT_ABOVE_SLIDE) == 0 then
-        if m.action == ACT_FORWARD_ROLLOUT and m.prevAction == ACT_DIVE_SLIDE then
-            m.vel.y = 21.0
-            return set_mario_action(m, ACT_DIVE, 1)
-
-        end
-    end
-
     -- dive out of ACT_GROUND_POUND
     if m.action == ACT_GROUND_POUND and (m.input & INPUT_B_PRESSED) ~= 0 then
         mario_set_forward_vel(m, 10.0)
@@ -1058,7 +1087,11 @@ function mario_update(m)
     end
 
     -- spin
-    if (m.action == ACT_JUMP or m.action == ACT_WALL_KICK_AIR) and e.spinInput ~= 0 then
+    if (m.action == ACT_JUMP or
+        m.action == ACT_WALL_KICK_AIR or
+        m.action == ACT_DOUBLE_JUMP or
+        m.action == ACT_BACKFLIP or
+        m.action == ACT_SIDE_FLIP) and e.spinInput ~= 0 then
         set_mario_action(m, ACT_SPIN_JUMP, 1)
         e.spinInput = 0
     end
@@ -1125,3 +1158,4 @@ hook_mario_action(ACT_WATER_GROUND_POUND_LAND,   { every_frame = act_water_groun
 hook_mario_action(ACT_WATER_GROUND_POUND_STROKE, { every_frame = act_water_ground_pound_stroke })
 hook_mario_action(ACT_WATER_GROUND_POUND_JUMP,   { every_frame = act_water_ground_pound_jump })
 hook_mario_action(ACT_LEDGE_PARKOUR,             { every_frame = act_ledge_parkour })
+hook_mario_action(ACT_DIVE_SLIDE,                { every_frame = act_dive_slide })
