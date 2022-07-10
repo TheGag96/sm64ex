@@ -81,21 +81,13 @@ function update_roll_sliding_angle(m, accel, lossFactor)
     local facingDYaw = limit_angle(m.faceAngle.y - m.slideYaw)
     local newFacingDYaw = facingDYaw
 
-    if newFacingDYaw > 0 and newFacingDYaw <= 0x4000 then
-        newFacingDYaw = newFacingDYaw - 0x200
+    if newFacingDYaw > 0 and newFacingDYaw <= 0x8000 then
+        newFacingDYaw = newFacingDYaw - 0x800
         if newFacingDYaw < 0 then newFacingDYaw = 0 end
 
-    elseif newFacingDYaw >= -0x4000 and newFacingDYaw < 0 then
-        newFacingDYaw = newFacingDYaw + 0x200
+    elseif newFacingDYaw >= -0x8000 and newFacingDYaw < 0 then
+        newFacingDYaw = newFacingDYaw + 0x800
         if newFacingDYaw > 0 then newFacingDYaw = 0 end
-
-    elseif newFacingDYaw > 0x4000 and newFacingDYaw < 0x8000 then
-        newFacingDYaw = newFacingDYaw + 0x200
-        if newFacingDYaw > 0x8000 then newFacingDYaw = 0x8000 end
-
-    elseif newFacingDYaw > -0x8000 and newFacingDYaw < -0x4000 then
-        newFacingDYaw = newFacingDYaw - 0x200
-        if newFacingDYaw < -0x8000 then newFacingDYaw = -0x8000 end
     end
 
     m.faceAngle.y = limit_angle(m.slideYaw + newFacingDYaw)
@@ -112,11 +104,6 @@ function update_roll_sliding_angle(m, accel, lossFactor)
     if m.forwardVel > 100.0 then
         m.slideVelX = m.slideVelX * 100.0 / m.forwardVel
         m.slideVelZ = m.slideVelZ * 100.0 / m.forwardVel
-    end
-
-    if newFacingDYaw < -0x4000 or newFacingDYaw > 0x4000 then
-        m.forwardVel = m.forwardVel * -1.0
-        m.faceAngle.y = limit_angle(m.faceAngle.y + 0x4000)
     end
 end
 
