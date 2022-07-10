@@ -57,6 +57,10 @@ for i=0,(MAX_PLAYERS-1) do
     e.savedWallSlide = false
 end
 
+function limit_angle(a)
+    return (a + 0x8000) % 0x10000 - 0x8000
+end
+
 ----------
 -- roll --
 ----------
@@ -74,7 +78,7 @@ function update_roll_sliding_angle(m, accel, lossFactor)
 
     m.slideYaw = atan2s(m.slideVelZ, m.slideVelX)
 
-    local facingDYaw = m.faceAngle.y - m.slideYaw
+    local facingDYaw = limit_angle(m.faceAngle.y - m.slideYaw)
     local newFacingDYaw = facingDYaw
 
     if newFacingDYaw > 0 and newFacingDYaw <= 0x4000 then
@@ -94,7 +98,7 @@ function update_roll_sliding_angle(m, accel, lossFactor)
         if newFacingDYaw < -0x8000 then newFacingDYaw = -0x8000 end
     end
 
-    m.faceAngle.y = m.slideYaw + newFacingDYaw
+    m.faceAngle.y = limit_angle(m.slideYaw + newFacingDYaw)
 
     m.vel.x = m.slideVelX
     m.vel.y = 0.0
@@ -112,12 +116,8 @@ function update_roll_sliding_angle(m, accel, lossFactor)
 
     if newFacingDYaw < -0x4000 or newFacingDYaw > 0x4000 then
         m.forwardVel = m.forwardVel * -1.0
-        m.faceAngle.y = m.faceAngle.y + 0x4000
+        m.faceAngle.y = limit_angle(m.faceAngle.y + 0x4000)
     end
-
-    -- HACK: instead of approaching slideYaw, just set faceAngle to it
-    -- this is different than the original Extended Movement... just couldn't figure out the bug
-    -- m.faceAngle.y = m.slideYaw
 end
 
 function update_roll_sliding(m, stopSpeed)
@@ -358,7 +358,7 @@ function mario_update_spin_input(m)
         local signedOverflow = 0
 
         if rawAngle < e.stickLastAngle then
-            if (e.stickLastAngle - rawAngle) > 0x8000 then
+            if e.stickLastAngle - rawAngle > 0x8000 then
                 signedOverflow = 1
             end
             if signedOverflow ~= 0 then
@@ -367,7 +367,7 @@ function mario_update_spin_input(m)
                 newDirection = -1
             end
         elseif rawAngle > e.stickLastAngle then
-            if (rawAngle - e.stickLastAngle) > 0x8000 then
+            if rawAngle - e.stickLastAngle > 0x8000 then
                 signedOverflow = 1
             end
             if signedOverflow ~= 0 then
@@ -455,7 +455,7 @@ function act_spin_jump(m)
         if (m.input & INPUT_NONZERO_ANALOG) ~= 0 then
             m.faceAngle.y = m.intendedYaw
         else
-            m.faceAngle.y = e.rotAngle
+            m.faceAngle.y = limit_angle(e.rotAngle)
         end
 
         return set_mario_action(m, ACT_SPIN_POUND, m.actionState)
@@ -469,7 +469,7 @@ function act_spin_jump(m)
     e.rotAngle = e.rotAngle + 0x2867
     if (e.rotAngle >  0x10000) then e.rotAngle = e.rotAngle - 0x10000 end
     if (e.rotAngle < -0x10000) then e.rotAngle = e.rotAngle + 0x10000 end
-    m.marioObj.header.gfx.angle.y = m.marioObj.header.gfx.angle.y + (e.rotAngle * spinDirFactor)
+    m.marioObj.header.gfx.angle.y = limit_angle(m.marioObj.header.gfx.angle.y + (e.rotAngle * spinDirFactor))
 
     m.actionTimer = m.actionTimer + 1
 
@@ -546,13 +546,13 @@ function act_spin_pound(m)
     -- set facing direction
     -- not part of original Extended Moveset
     local yawDiff = m.faceAngle.y - m.intendedYaw
-    e.rotAngle = e.rotAngle + yawDiff
+    e.rotAngle = limit_angle(e.rotAngle + yawDiff)
     m.faceAngle.y = m.intendedYaw
 
     e.rotAngle = e.rotAngle + 0x3053
     if e.rotAngle >  0x10000 then e.rotAngle = e.rotAngle - 0x10000 end
     if e.rotAngle < -0x10000 then e.rotAngle = e.rotAngle + 0x10000 end
-    m.marioObj.header.gfx.angle.y = m.marioObj.header.gfx.angle.y + e.rotAngle * spinDirFactor
+    m.marioObj.header.gfx.angle.y = limit_angle(m.marioObj.header.gfx.angle.y + e.rotAngle * spinDirFactor)
 
     m.actionTimer = m.actionTimer + 1
 
@@ -617,7 +617,7 @@ function act_wall_slide(m)
 
     if (m.input & INPUT_A_PRESSED) ~= 0 then
         m.vel.y = 52.0
-        -- m.faceAngle.y = m.faceAngle.y + 0x8000
+        -- m.faceAngle.y = limit_angle(m.faceAngle.y + 0x8000)
         return set_mario_action(m, ACT_WALL_KICK_AIR, 0)
     end
 
@@ -874,7 +874,7 @@ function act_water_ground_pound_jump(m)
     set_swimming_at_surface_particles(m, PARTICLE_WAVE_TRAIL)
 
     e.rotAngle = e.rotAngle + (0x10000*1.0 - e.rotAngle) / 5.0
-    m.marioObj.header.gfx.angle.y = m.marioObj.header.gfx.angle.y - e.rotAngle
+    m.marioObj.header.gfx.angle.y = limit_angle(m.marioObj.header.gfx.angle.y - e.rotAngle)
 
     return 0
 end
@@ -1010,6 +1010,288 @@ function act_dive_slide(m)
     return false
 end
 
+-------------------------------------------------------
+-- Patched actions using update_walking_speed action --
+-- for Tight Controls and modfied speed caps         --
+-------------------------------------------------------
+
+function update_walking_speed_extended(m)
+    local maxTargetSpeed = 0
+    local targetSpeed    = 0
+    local firmSpeedCap   = 0
+    local hardSpeedCap   = 105.0
+
+    if m.prevAction == ACT_ROLL then
+        firmSpeedCap = 60.0
+    else
+        firmSpeedCap = 48.0
+    end
+
+    if m.floor ~= 0 and m.floor.type == SURFACE_SLOW then
+        maxTargetSpeed = 24.0
+    else
+        maxTargetSpeed = 32.0
+    end
+
+    if m.intendedMag < maxTargetSpeed then
+        targetSpeed = m.intendedMag
+    else
+        targetSpeed = maxTargetSpeed
+    end
+
+    if m.quicksandDepth > 10.0 then
+        targetSpeed = targetSpeed * (6.25 / m.quicksandDepth)
+    end
+
+    -- instead of a hard walk speed cap, going over this new firm speed cap makes you slow down to it twice as fast
+    local decayFactor = 0
+    if m.forwardVel > firmSpeedCap then
+        decayFactor = 2.0
+    else
+        decayFactor = 1.0
+    end
+
+    if m.forwardVel <= 0.0 then
+        m.forwardVel = m.forwardVel + 1.1
+    elseif m.forwardVel <= targetSpeed then
+        m.forwardVel = m.forwardVel + (1.1 - m.forwardVel / 43.0)
+    elseif m.floor ~= 0 and m.floor.normal.y >= 0.95 then
+        m.forwardVel = m.forwardVel - decayFactor
+    else
+        -- reintroduce the old hardcap for the weird slopes where you kind of just maintain your speed
+        if (m.forwardVel > firmSpeedCap) then
+            m.forwardVel = firmSpeedCap;
+        end
+    end
+
+    if m.forwardVel > hardSpeedCap then
+        m.forwardVel = hardSpeedCap
+    end
+
+    if analog_stick_held_back(m) ~= 0 then
+        m.faceAngle.y = m.intendedYaw;
+
+        if m.forwardVel < 0 then
+            mario_set_forward_vel(m, -m.forwardVel);
+        end
+    else
+        m.faceAngle.y = m.intendedYaw - approach_s32(limit_angle(m.intendedYaw - m.faceAngle.y), 0, 0xC00, 0xC00);
+    end
+
+    apply_slope_accel(m)
+end
+
+function act_walking(m)
+    local startPos = m.pos
+    local startYaw = m.faceAngle.y
+
+    mario_drop_held_object(m)
+
+    if should_begin_sliding(m) ~= 0 then
+        return set_mario_action(m, ACT_BEGIN_SLIDING, 0)
+    end
+
+    if (m.input & INPUT_FIRST_PERSON) ~= 0 then
+        return begin_braking_action(m)
+    end
+
+    if (m.input & INPUT_A_PRESSED) ~= 0 then
+        return set_jump_from_landing(m)
+    end
+
+    if check_ground_dive_or_punch(m) ~= 0  then
+        return true
+    end
+
+    if (m.input & INPUT_ZERO_MOVEMENT) ~= 0 then
+        return begin_braking_action(m)
+    end
+
+    if analog_stick_held_back(m) ~= 0 and m.forwardVel >= 12.0 then
+        return set_mario_action(m, ACT_TURNING_AROUND, 0)
+    end
+
+    if (m.input & INPUT_Z_PRESSED) ~= 0 then
+        return set_mario_action(m, ACT_CROUCH_SLIDE, 0)
+    end
+
+    m.actionState = 0
+
+    vec3f_copy(startPos, m.pos)
+    update_walking_speed_extended(m)
+
+    local stepResult = perform_ground_step(m)
+    if stepResult == GROUND_STEP_LEFT_GROUND then
+        set_mario_action(m, ACT_FREEFALL, 0)
+        set_mario_animation(m, MARIO_ANIM_GENERAL_FALL)
+    elseif stepResult == GROUND_STEP_NONE then
+        anim_and_audio_for_walk(m)
+        if (m.intendedMag - m.forwardVel > 16.0) then
+            m.particleFlags = m.particleFlags | PARTICLE_DUST
+        end
+    elseif stepResult == GROUND_STEP_HIT_WALL then
+        push_or_sidle_wall(m, startPos)
+        m.actionTimer = 0
+    end
+
+    check_ledge_climb_down(m)
+    tilt_body_walking(m, startYaw)
+    return false
+end
+
+function act_hold_walking(m)
+    if m.heldObj.behavior == segmented_to_virtual(bhvJumpingBox) then
+        return set_mario_action(m, ACT_CRAZY_BOX_BOUNCE, 0)
+    end
+
+    if (m.marioObj.oInteractStatus & INT_STATUS_MARIO_DROP_OBJECT) ~= 0 then
+        return drop_and_set_mario_action(m, ACT_WALKING, 0)
+    end
+
+    if should_begin_sliding(m) ~= 0 then
+        return set_mario_action(m, ACT_HOLD_BEGIN_SLIDING, 0)
+    end
+
+    if (m.input & INPUT_B_PRESSED) ~= 0 then
+        return set_mario_action(m, ACT_THROWING, 0)
+    end
+
+    if (m.input & INPUT_A_PRESSED) ~= 0 then
+        return set_jumping_action(m, ACT_HOLD_JUMP, 0)
+    end
+
+    if (m.input & INPUT_ZERO_MOVEMENT) ~= 0 then
+        return set_mario_action(m, ACT_HOLD_DECELERATING, 0)
+    end
+
+    if (m.input & INPUT_Z_PRESSED) ~= 0 then
+        return drop_and_set_mario_action(m, ACT_CROUCH_SLIDE, 0)
+    end
+
+    m.intendedMag = m.intendedMag * 0.4
+
+    update_walking_speed_extended(m)
+
+    local stepResult = perform_ground_step(m)
+    if stepResult == GROUND_STEP_LEFT_GROUND then
+        set_mario_action(m, ACT_HOLD_FREEFALL, 0)
+    elseif stepResult == GROUND_STEP_HIT_WALL then
+        if m.forwardVel > 16.0 then
+            mario_set_forward_vel(m, 16.0)
+        end
+    end
+
+    anim_and_audio_for_hold_walk(m)
+
+    if 0.4 * m.intendedMag - m.forwardVel > 10.0 then
+        m.particleFlags = m.particleFlags | PARTICLE_DUST
+    end
+
+    return false
+end
+
+function act_hold_heavy_walking(m)
+    if (m.input & INPUT_B_PRESSED) ~= 0 then
+        return set_mario_action(m, ACT_HEAVY_THROW, 0)
+    end
+
+    if should_begin_sliding(m) ~= 0 then
+        return drop_and_set_mario_action(m, ACT_BEGIN_SLIDING, 0)
+    end
+
+    if (m.input & INPUT_ZERO_MOVEMENT) ~= 0 then
+        return set_mario_action(m, ACT_HOLD_HEAVY_IDLE, 0)
+    end
+
+    m.intendedMag = m.intendedMag * 0.1
+
+    update_walking_speed_extended(m)
+
+    local stepResult = perform_ground_step(m)
+    if stepResult == GROUND_STEP_LEFT_GROUND then
+        drop_and_set_mario_action(m, ACT_FREEFALL, 0)
+    elseif stepResult == GROUND_STEP_HIT_WALL then
+        if (m.forwardVel > 10.0) then
+            mario_set_forward_vel(m, 10.0)
+        end
+    end
+
+    anim_and_audio_for_heavy_walk(m)
+    return false
+end
+
+function act_finish_turning_around(m)
+    if (m.input & INPUT_ABOVE_SLIDE) ~= 0 then
+        return set_mario_action(m, ACT_BEGIN_SLIDING, 0)
+    end
+
+    if (m.input & INPUT_A_PRESSED) ~= 0 then
+        return set_jumping_action(m, ACT_SIDE_FLIP, 0)
+    end
+
+    update_walking_speed_extended(m)
+    set_mario_animation(m, MARIO_ANIM_TURNING_PART2)
+
+    if perform_ground_step(m) == GROUND_STEP_LEFT_GROUND then
+        set_mario_action(m, ACT_FREEFALL, 0)
+    end
+
+    if is_anim_at_end(m) ~= 0 then
+        set_mario_action(m, ACT_WALKING, 0)
+    end
+
+    m.marioObj.header.gfx.angle.y = limit_angle(m.marioObj.header.gfx.angle.y + 0x8000)
+    return false
+end
+
+function act_crawling(m)
+    if should_begin_sliding(m) ~= 0 then
+        return set_mario_action(m, ACT_BEGIN_SLIDING, 0)
+    end
+
+    if (m.input & INPUT_FIRST_PERSON) ~= 0 then
+        return set_mario_action(m, ACT_STOP_CRAWLING, 0)
+    end
+
+    if (m.input & INPUT_A_PRESSED) ~= 0 then
+        return set_jumping_action(m, ACT_JUMP, 0)
+    end
+
+    if check_ground_dive_or_punch(m) ~= 0 then
+        return true
+    end
+
+    if (m.input & INPUT_ZERO_MOVEMENT) ~= 0 then
+        return set_mario_action(m, ACT_STOP_CRAWLING, 0)
+    end
+
+    if (m.input & INPUT_Z_DOWN) == 0 then
+        return set_mario_action(m, ACT_STOP_CRAWLING, 0)
+    end
+
+    m.intendedMag = m.intendedMag * 0.1
+
+    update_walking_speed_extended(m)
+
+    local stepResult = perform_ground_step(m)
+    if stepResult == GROUND_STEP_LEFT_GROUND then
+        set_mario_action(m, ACT_FREEFALL, 0)
+    elseif stepResult == GROUND_STEP_HIT_WALL then
+        if m.forwardVel > 10.0 then
+            mario_set_forward_vel(m, 10.0)
+        end
+        --! Possibly unintended missing break
+        align_with_floor(m)
+    elseif stepResult == GROUND_STEP_NONE then
+        align_with_floor(m)
+    end
+
+    local val04 = (m.intendedMag * 2.0 * 0x10000)
+    set_mario_anim_with_accel(m, MARIO_ANIM_CRAWLING, val04)
+    play_step_sound(m, 26, 79)
+    return false
+end
+
 ---------------------------------------------------------
 
 function mario_on_set_action(m)
@@ -1030,7 +1312,7 @@ function mario_on_set_action(m)
     if m.action == ACT_GROUND_POUND_JUMP then
         m.vel.y = 65.0
     elseif m.action == ACT_SOFT_BONK then
-        m.faceAngle.y = m.faceAngle.y + 0x8000
+        m.faceAngle.y = limit_angle(m.faceAngle.y + 0x8000)
         m.pos.x = e.lastPos.x
         m.pos.y = e.lastPos.y
         m.pos.z = e.lastPos.z
@@ -1042,7 +1324,7 @@ function mario_on_set_action(m)
         return set_mario_action(m, ACT_WATER_GROUND_POUND, 1)
     elseif m.action == ACT_GROUND_POUND and m.prevAction == ACT_SIDE_FLIP then
         -- correct animation
-        m.marioObj.header.gfx.angle.y = m.marioObj.header.gfx.angle.y - 0x8000
+        m.marioObj.header.gfx.angle.y = limit_angle(m.marioObj.header.gfx.angle.y - 0x8000)
     elseif m.action == ACT_LEDGE_GRAB then
         e.rotAngle = m.forwardVel
     end
@@ -1116,7 +1398,7 @@ function mario_update(m)
     -- maintain spinning from water ground pound jump anim
     if m.action == ACT_WATER_JUMP and m.prevAction == ACT_WATER_GROUND_POUND_JUMP then
         e.rotAngle = e.rotAngle + (0x10000*1.0 - e.rotAngle) / 5.0
-        m.marioObj.header.gfx.angle.y = m.marioObj.header.gfx.angle.y - e.rotAngle
+        m.marioObj.header.gfx.angle.y = limit_angle(m.marioObj.header.gfx.angle.y - e.rotAngle)
     end
 
     -- edge parkour
@@ -1159,3 +1441,8 @@ hook_mario_action(ACT_WATER_GROUND_POUND_STROKE, { every_frame = act_water_groun
 hook_mario_action(ACT_WATER_GROUND_POUND_JUMP,   { every_frame = act_water_ground_pound_jump })
 hook_mario_action(ACT_LEDGE_PARKOUR,             { every_frame = act_ledge_parkour })
 hook_mario_action(ACT_DIVE_SLIDE,                { every_frame = act_dive_slide })
+hook_mario_action(ACT_WALKING,                   { every_frame = act_walking })
+hook_mario_action(ACT_HOLD_WALKING,              { every_frame = act_hold_walking })
+hook_mario_action(ACT_HOLD_HEAVY_WALKING,        { every_frame = act_hold_heavy_walking })
+hook_mario_action(ACT_FINISH_TURNING_AROUND,     { every_frame = act_finish_turning_around })
+hook_mario_action(ACT_CRAWLING,                  { every_frame = act_crawling })
