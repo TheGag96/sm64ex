@@ -1063,6 +1063,10 @@ function update_walking_speed_extended(m)
         targetSpeed = targetSpeed * (6.25 / m.quicksandDepth)
     end
 
+    if m.forwardVel <= 8.0 then
+        m.forwardVel = math.min(m.intendedMag, 8.0)  -- Same fix as Melee dashback (by Kaze)
+    end
+
     -- instead of a hard walk speed cap, going over this new firm speed cap makes you slow down to it twice as fast
     local decayFactor = 0
     if m.forwardVel > firmSpeedCap then
