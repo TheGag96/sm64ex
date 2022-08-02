@@ -640,6 +640,39 @@ function act_wall_slide_gravity(m)
     end
 end
 
+function act_air_hit_wall(m)
+    if m.heldObj ~= 0 then
+        mario_drop_held_object(m)
+    end
+
+    m.actionTimer = m.actionTimer + 1
+    if m.actionTimer <= 1 and (m.input & INPUT_A_PRESSED) ~= 0 then
+        m.vel.y = 52.0
+        m.faceAngle.y = limit_angle(m.faceAngle.y + 0x8000)
+        return set_mario_action(m, ACT_WALL_KICK_AIR, 0)
+    elseif m.forwardVel >= 38.0 then
+        m.wallKickTimer = 5
+        if m.vel.y > 0.0 then
+            m.vel.y = 0.0
+        end
+
+        m.particleFlags = m.particleFlags | PARTICLE_VERTICAL_STAR
+        return set_mario_action(m, ACT_BACKWARD_AIR_KB, 0)
+    else
+        m.faceAngle.y = limit_angle(m.faceAngle.y + 0x8000)
+        return set_mario_action(m, ACT_WALL_SLIDE, 0)
+    end
+
+    --! Missing return statement (in original C code). The returned value is the result of the call
+    -- to set_mario_animation. In practice, this value is nonzero.
+    -- This results in this action "cancelling" into itself. It is supposed to
+    -- execute three times, each on a separate frame, but instead it executes
+    -- three times on the same frame.
+    -- This results in firsties only being possible for a single frame, instead
+    -- of three.
+    return set_mario_animation(m, MARIO_ANIM_START_WALLKICK)
+end
+
 ------------------------
 -- water ground pound --
 ------------------------
@@ -1301,19 +1334,10 @@ function mario_on_set_action(m)
         end
     end
 
-    if m.action == ACT_GROUND_POUND_JUMP then
-        m.vel.y = 65.0
-    elseif m.action == ACT_SOFT_BONK then
-        m.faceAngle.y = limit_angle(m.faceAngle.y + 0x8000)
-        m.pos.x = e.lastPos.x
-        m.pos.y = e.lastPos.y
-        m.pos.z = e.lastPos.z
-        set_mario_action(m, ACT_WALL_SLIDE, 0)
-        m.vel.x = 0
-        m.vel.y = 0
-        m.vel.z = 0
-    elseif m.action == ACT_WATER_PLUNGE and m.prevAction == ACT_GROUND_POUND then
+    if m.action == ACT_WATER_PLUNGE and m.prevAction == ACT_GROUND_POUND then
         return set_mario_action(m, ACT_WATER_GROUND_POUND, 1)
+    elseif m.action == ACT_WALL_SLIDE then
+        m.vel.y = 0.0
     elseif m.action == ACT_GROUND_POUND and m.prevAction == ACT_SIDE_FLIP then
         -- correct animation
         m.marioObj.header.gfx.angle.y = limit_angle(m.marioObj.header.gfx.angle.y - 0x8000)
@@ -1438,3 +1462,4 @@ hook_mario_action(ACT_HOLD_WALKING,              { every_frame = act_hold_walkin
 hook_mario_action(ACT_HOLD_HEAVY_WALKING,        { every_frame = act_hold_heavy_walking })
 hook_mario_action(ACT_FINISH_TURNING_AROUND,     { every_frame = act_finish_turning_around })
 hook_mario_action(ACT_CRAWLING,                  { every_frame = act_crawling })
+hook_mario_action(ACT_AIR_HIT_WALL,              { every_frame = act_air_hit_wall })
