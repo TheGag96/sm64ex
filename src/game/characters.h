@@ -12,10 +12,12 @@ enum PlayerParts {
     //SHOES (can't implement due to light limit)
 };
 
+#pragma pack(1)
 struct PlayerPalette {
     //rgb
     u8 parts[PLAYER_PART_MAX][3];
 };
+#pragma pack()
 
 extern const struct PlayerPalette DEFAULT_MARIO_PALETTE;
 extern const struct PlayerPalette gPalettePresets[PALETTE_PRESET_MAX];
