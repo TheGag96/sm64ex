@@ -2682,6 +2682,20 @@ CT_WARIO = 4
 --- @type CharacterType
 CT_MAX = 5
 
+--- @class PlayerParts
+
+--- @type PlayerParts
+SHIRT = 0
+
+--- @type PlayerParts
+PANTS = 1
+
+--- @type PlayerParts
+GLOVES = 2
+
+--- @type PlayerParts
+PLAYER_PART_MAX = 3
+
 --- @class DialogId
 
 --- @type DialogId

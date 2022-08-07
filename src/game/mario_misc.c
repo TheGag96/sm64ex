@@ -54,7 +54,7 @@ enum UnlockDoorStarStates {
 };
 
 struct PlayerColor {
-    Lights1 parts[NUM_PLAYER_PARTS];
+    Lights1 parts[PLAYER_PART_MAX];
 };
 
 /**

@@ -1764,7 +1764,7 @@ static struct LuaObjectField sPlayerGeometryFields[LUA_PLAYER_GEOMETRY_FIELD_COU
 
 #define LUA_PLAYER_PALETTE_FIELD_COUNT 0
 static struct LuaObjectField sPlayerPaletteFields[LUA_PLAYER_PALETTE_FIELD_COUNT] = {
-//  { "shoes", LOT_???, offsetof(struct PlayerPalette, shoes), false, LOT_??? }, <--- UNIMPLEMENTED
+//  { "parts", LOT_???, offsetof(struct PlayerPalette, parts), false, LOT_??? }, <--- UNIMPLEMENTED
 };
 
 #define LUA_RAY_INTERSECTION_INFO_FIELD_COUNT 2

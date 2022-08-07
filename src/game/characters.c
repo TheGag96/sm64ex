@@ -355,7 +355,7 @@ struct Character gCharacters[CT_MAX] = {
     },
 };
 
-const struct PlayerPalette DEFAULT_MARIO_PALETTE = {{{0xff, 0x00, 0x00}, {0x00, 0x00, 0xff}, {0xff, 0xff, 0xff}, {0x72, 0x1c, 0x0e}}};
+const struct PlayerPalette DEFAULT_MARIO_PALETTE = {{{0xff, 0x00, 0x00}, {0x00, 0x00, 0xff}, {0xff, 0xff, 0xff}}};
 
 const struct PlayerPalette gPalettePresets[PALETTE_PRESET_MAX] = {
     //shirt              //pants             //gloves

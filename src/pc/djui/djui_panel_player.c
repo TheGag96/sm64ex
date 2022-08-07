@@ -111,7 +111,7 @@ void djui_panel_player_edit_palette_back_pressed(UNUSED struct DjuiBase* caller)
 }
 
 static void djui_panel_player_edit_palette_create(struct DjuiBase* caller) {
-    char* sPartStrings[NUM_PLAYER_PARTS] = { "Shirt", "Pants", "Gloves" };
+    char* sPartStrings[PLAYER_PART_MAX] = { "Shirt", "Pants", "Gloves" };
 
     f32 bodyHeight = 32 * 5 + 64 * 1 + 16 * 5;
 
@@ -121,7 +121,7 @@ static void djui_panel_player_edit_palette_create(struct DjuiBase* caller) {
 
     {
         sCurrentPlayerPart = SHIRT;
-        sPartSelection = djui_selectionbox_create(&body->base, "Part", sPartStrings, NUM_PLAYER_PARTS, &sCurrentPlayerPart);
+        sPartSelection = djui_selectionbox_create(&body->base, "Part", sPartStrings, PLAYER_PART_MAX, &sCurrentPlayerPart);
         djui_base_set_size_type(&sPartSelection->base, DJUI_SVT_RELATIVE, DJUI_SVT_ABSOLUTE);
         djui_base_set_size(&sPartSelection->base, 1.0f, 32);
         djui_interactable_hook_value_change(&sPartSelection->base, djui_panel_player_edit_palette_part_changed);

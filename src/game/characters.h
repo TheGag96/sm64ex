@@ -7,16 +7,14 @@
 
 #define PALETTE_PRESET_MAX 32
 
-typedef enum {
-    SHIRT, PANTS, GLOVES,
+enum PlayerParts {
+    SHIRT, PANTS, GLOVES, PLAYER_PART_MAX
     //SHOES (can't implement due to light limit)
-} PlayerParts;
-#define FIRST_PLAYER_PART SHIRT
-#define NUM_PLAYER_PARTS (GLOVES+1)
+};
 
 struct PlayerPalette {
     //rgb
-    u8 parts[NUM_PLAYER_PARTS][3];
+    u8 parts[PLAYER_PART_MAX][3];
 };
 
 extern const struct PlayerPalette DEFAULT_MARIO_PALETTE;
