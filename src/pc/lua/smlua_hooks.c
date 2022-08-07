@@ -565,7 +565,10 @@ int smlua_hook_mario_action(lua_State* L) {
         return 0;
     }
 
-    if (lua_type(L, 2) != LUA_TTABLE) {
+    int secondParamType = lua_type(L, 2);
+    bool oldApi = secondParamType == LUA_TFUNCTION;
+
+    if (!oldApi && secondParamType != LUA_TTABLE) {
         LOG_LUA_LINE("smlua_hook_mario_action received improper type '%d'", lua_type(L, 2));
         return 0;
     }
@@ -581,20 +584,39 @@ int smlua_hook_mario_action(lua_State* L) {
 
     struct LuaHookedMarioAction* hooked = &sHookedMarioActions[sHookedMarioActionsCount];
 
-    for (int i = 0; i < ACTION_HOOK_MAX; i++) {
-        lua_pushstring(L, LuaActionHookTypeArgName[i]);
-
-        if (lua_gettable(L, 2) == LUA_TNIL) {
+    // Support calling the function with just one function corresponding to the "every frame" hook instead of a full
+    // table with all hooks
+    if (oldApi) {
+        for (int i = 0; i < ACTION_HOOK_MAX; i++) {
             hooked->actionHookRefs[i] = LUA_NOREF;
-        } else {
-            int ref = luaL_ref(L, LUA_REGISTRYINDEX);
+        }
 
-            if (ref == -1) {
-                LOG_LUA_LINE("Hook Action: %lld tried to hook undefined function", action);
-                return 0;
+        lua_pushvalue(L, 2);
+        int ref = luaL_ref(L, LUA_REGISTRYINDEX);
+
+        if (ref == -1) {
+            LOG_LUA_LINE("Hook Action: %lld tried to hook undefined function", action);
+            return 0;
+        }
+
+        hooked->actionHookRefs[ACTION_HOOK_EVERY_FRAME] = ref;
+    }
+    else {
+        for (int i = 0; i < ACTION_HOOK_MAX; i++) {
+            lua_pushstring(L, LuaActionHookTypeArgName[i]);
+
+            if (lua_gettable(L, 2) == LUA_TNIL) {
+                hooked->actionHookRefs[i] = LUA_NOREF;
+            } else {
+                int ref = luaL_ref(L, LUA_REGISTRYINDEX);
+
+                if (ref == -1) {
+                    LOG_LUA_LINE("Hook Action: %lld tried to hook undefined function", action);
+                    return 0;
+                }
+
+                hooked->actionHookRefs[i] = ref;
             }
-
-            hooked->actionHookRefs[i] = ref;
         }
     }
 
