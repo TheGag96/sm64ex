@@ -753,7 +753,6 @@ Gfx* geo_mario_set_player_colors(s32 callContext, struct GraphNode* node, UNUSED
     Gfx* gfx = NULL;
     u8 index = geo_get_processing_object_index();
 
-    //TODO GAG: Do this on packet receive instead?
     struct PlayerColor color = PALETTE_TO_LIGHTS(gNetworkPlayers[index].overridePalette);
 
     gNetworkPlayerColors[index] = color;
