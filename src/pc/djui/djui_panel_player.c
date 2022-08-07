@@ -101,13 +101,15 @@ static void djui_panel_player_edit_palette_blue_changed(UNUSED struct DjuiBase* 
     djui_panel_player_edit_palette_slider_changed(caller, 2);
 }
 
-void djui_panel_player_edit_palette_back_pressed(UNUSED struct DjuiBase* caller) {
+static void (*sSavedDestroy)(struct DjuiBase*);
+void djui_panel_player_edit_palette_destroy(struct DjuiBase* caller) {
     if (gNetworkType != NT_NONE) {
         network_send_player_settings();
     }
 
     djui_selectionbox_update_value(&sPalettePresetSelection->base); // since editing palette values can change it
-    djui_panel_menu_back(caller);
+
+    (*sSavedDestroy)(caller);
 }
 
 static void djui_panel_player_edit_palette_create(struct DjuiBase* caller) {
@@ -117,6 +119,12 @@ static void djui_panel_player_edit_palette_create(struct DjuiBase* caller) {
 
     struct DjuiBase* defaultBase = NULL;
     struct DjuiThreePanel* panel = djui_panel_menu_create(bodyHeight, "\\#ff0800\\P\\#1be700\\A\\#00b3ff\\L\\#ffef00\\E\\#ff0800\\T\\#1be700\\T\\#00b3ff\\E");
+
+    // A bit of a gross hack to send out palette changes and update the palette preset selection box on unpause AND
+    // pressing the Back button
+    sSavedDestroy = panel->base.destroy;
+    panel->base.destroy = djui_panel_player_edit_palette_destroy;
+
     struct DjuiFlowLayout* body = (struct DjuiFlowLayout*)djui_three_panel_get_body(panel);
 
     {
@@ -166,7 +174,7 @@ static void djui_panel_player_edit_palette_create(struct DjuiBase* caller) {
         djui_base_set_size_type(&button6->base, DJUI_SVT_RELATIVE, DJUI_SVT_ABSOLUTE);
         djui_base_set_size(&button6->base, 1.0f, 64);
         djui_button_set_style(button6, 1);
-        djui_interactable_hook_click(&button6->base, djui_panel_player_edit_palette_back_pressed);
+        djui_interactable_hook_click(&button6->base, djui_panel_menu_back);
     }
 
     djui_panel_add(caller, &panel->base, defaultBase);
