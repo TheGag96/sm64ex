@@ -229,6 +229,11 @@ u8 network_player_connected(enum NetworkPlayerType type, u8 globalIndex, u8 mode
     np->palette = *palette;
     np->overrideModelIndex = modelIndex;
     np->overridePalette = *palette;
+
+    np->paletteIndex           = USE_REAL_PALETTE_VAR;
+    np->overridePaletteIndex   = USE_REAL_PALETTE_VAR;
+    np->overridePaletteIndexLp = USE_REAL_PALETTE_VAR;
+
     snprintf(np->name, MAX_PLAYER_STRING, "%s", name);
     network_player_update_model(localIndex);
 

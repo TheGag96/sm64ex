@@ -4474,6 +4474,9 @@ UNKNOWN_LOCAL_INDEX = (-1)
 --- @type integer
 UNKNOWN_NETWORK_INDEX = (-1)
 
+--- @type integer
+USE_REAL_PALETTE_VAR = 0xFF
+
 --- @class NetworkPlayerType
 
 --- @type NetworkPlayerType

@@ -10,6 +10,7 @@
 #define UNKNOWN_NETWORK_INDEX ((u64)-1)
 #define NETWORK_PLAYER_TIMEOUT 10
 #define MAX_RX_SEQ_IDS 64
+#define USE_REAL_PALETTE_VAR 0xFF
 
 enum NetworkPlayerType {
     NPT_UNKNOWN,
@@ -49,6 +50,11 @@ struct NetworkPlayer {
 
     u16 rxSeqIds[MAX_RX_SEQ_IDS];
     u32 rxPacketHash[MAX_RX_SEQ_IDS];
+
+    // legacy fields to allow mods not to break
+    u8 paletteIndex;
+    u8 overridePaletteIndex;
+    u8 overridePaletteIndexLp;
 };
 
 extern struct NetworkPlayer gNetworkPlayers[];

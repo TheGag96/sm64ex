@@ -1574,6 +1574,7 @@
 - UNKNOWN_GLOBAL_INDEX
 - UNKNOWN_LOCAL_INDEX
 - UNKNOWN_NETWORK_INDEX
+- USE_REAL_PALETTE_VAR
 
 ### [enum NetworkPlayerType](#NetworkPlayerType)
 | Identifier | Value |

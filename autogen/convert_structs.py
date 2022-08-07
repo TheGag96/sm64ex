@@ -67,6 +67,7 @@ override_field_mutable = {
     "NetworkPlayer": [
         "overrideModelIndex",
         "overridePalette",
+        "overridePaletteIndex",
     ],
 }
 
