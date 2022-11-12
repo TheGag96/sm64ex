@@ -186,21 +186,33 @@ void update_sliding_angle(struct MarioState *m, f32 accel, f32 lossFactor) {
     newFacingDYaw = facingDYaw;
 
     //! -0x4000 not handled - can slide down a slope while facing perpendicular to it
-    if (newFacingDYaw > 0 && newFacingDYaw <= 0x4000) {
-        if ((newFacingDYaw -= 0x200) < 0) {
-            newFacingDYaw = 0;
+    if (m->action == ACT_ROLL) {
+        if (newFacingDYaw > 0 && newFacingDYaw <= 0x8000) {
+            if ((newFacingDYaw -= 0x800) < 0) {
+                newFacingDYaw = 0;
+            }
+        } else if (newFacingDYaw >= -0x8000 && newFacingDYaw < 0) {
+            if ((newFacingDYaw += 0x800) > 0) {
+                newFacingDYaw = 0;
+            }
         }
-    } else if (newFacingDYaw >= -0x4000 && newFacingDYaw < 0) {
-        if ((newFacingDYaw += 0x200) > 0) {
-            newFacingDYaw = 0;
-        }
-    } else if (newFacingDYaw > 0x4000 && newFacingDYaw < 0x8000) {
-        if ((newFacingDYaw += 0x200) > 0x8000) {
-            newFacingDYaw = 0x8000;
-        }
-    } else if (newFacingDYaw > -0x8000 && newFacingDYaw < -0x4000) {
-        if ((newFacingDYaw -= 0x200) < -0x8000) {
-            newFacingDYaw = -0x8000;
+    } else {
+        if (newFacingDYaw > 0 && newFacingDYaw <= 0x4000) {
+            if ((newFacingDYaw -= 0x200) < 0) {
+                newFacingDYaw = 0;
+            }
+        } else if (newFacingDYaw >= -0x4000 && newFacingDYaw < 0) {
+            if ((newFacingDYaw += 0x200) > 0) {
+                newFacingDYaw = 0;
+            }
+        } else if (newFacingDYaw > 0x4000 && newFacingDYaw < 0x8000) {
+            if ((newFacingDYaw += 0x200) > 0x8000) {
+                newFacingDYaw = 0x8000;
+            }
+        } else if (newFacingDYaw > -0x8000 && newFacingDYaw < -0x4000) {
+            if ((newFacingDYaw -= 0x200) < -0x8000) {
+                newFacingDYaw = -0x8000;
+            }
         }
     }
 
@@ -220,11 +232,9 @@ void update_sliding_angle(struct MarioState *m, f32 accel, f32 lossFactor) {
         m->slideVelZ = m->slideVelZ * 100.0f / m->forwardVel;
     }
 
-    if (newFacingDYaw < -0x4000 || newFacingDYaw > 0x4000) {
-        m->forwardVel *= -1.0f;
-
-        if (m->action == ACT_ROLL) {
-            m->faceAngle[1] += 0x4000;
+    if (m->action == ACT_ROLL) {
+        if (newFacingDYaw < -0x4000 || newFacingDYaw > 0x4000) {
+            m->forwardVel *= -1.0f;
         }
     }
 }
