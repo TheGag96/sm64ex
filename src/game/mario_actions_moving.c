@@ -442,7 +442,7 @@ s32 apply_slope_decel(struct MarioState *m, f32 decelCoef) {
             break;
         case SURFACE_CLASS_NOT_SLIPPERY:
             decel = decelCoef * 3.0f;
-            break;
+        break;
     }
 
     if ((m->forwardVel = approach_f32(m->forwardVel, 0.0f, decel, decel)) == 0.0f) {
@@ -465,6 +465,11 @@ s32 update_decelerating_speed(struct MarioState *m) {
     mario_update_windy_ground(m);
 
     return stopped;
+}
+
+s32 analog_stick_held_back(struct MarioState *m) {
+    s16 intendedDYaw = m->intendedYaw - m->faceAngle[1];
+    return intendedDYaw < -0x471C || intendedDYaw > 0x471C;
 }
 
 void update_walking_speed(struct MarioState *m) {
@@ -535,11 +540,6 @@ s32 should_begin_sliding(struct MarioState *m) {
     }
 
     return FALSE;
-}
-
-s32 analog_stick_held_back(struct MarioState *m) {
-    s16 intendedDYaw = m->intendedYaw - m->faceAngle[1];
-    return intendedDYaw < -0x471C || intendedDYaw > 0x471C;
 }
 
 s32 check_ground_dive_or_punch(struct MarioState *m) {

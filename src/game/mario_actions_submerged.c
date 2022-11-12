@@ -1677,7 +1677,6 @@ s32 act_water_ground_pound_jump(struct MarioState *m) {
 
     Vec3f nextPos;
     Vec3f step;
-    u32 stepResult;
 
     // set_mario_animation(m, MARIO_ANIM_SWIM_PART1);
     set_mario_animation(m, MARIO_ANIM_SINGLE_JUMP);
@@ -1694,7 +1693,7 @@ s32 act_water_ground_pound_jump(struct MarioState *m) {
     nextPos[1] = m->pos[1] + step[1];
     nextPos[2] = m->pos[2] + step[2];
 
-    stepResult = perform_water_full_step(m, nextPos);
+    perform_water_full_step(m, nextPos);
 
     vec3f_copy(m->marioObj->header.gfx.pos, m->pos);
     vec3s_set(m->marioObj->header.gfx.angle, -m->faceAngle[0], m->faceAngle[1], m->faceAngle[2]);
