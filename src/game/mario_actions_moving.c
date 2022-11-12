@@ -486,6 +486,10 @@ void update_walking_speed(struct MarioState *m) {
         targetSpeed *= 6.25 / m->quicksandDepth;
     }
 
+    if (m->forwardVel <= 8.0f) {
+        m->forwardVel = min(m->intendedMag, 8.0);  // Same fix as Melee dashback (by Kaze)
+    }
+
     // instead of a hard walk speed cap, going over this new firm speed cap makes you slow down to it twice as fast
     decayFactor = m->forwardVel > firmSpeedCap ? 2.0f : 1.0f;
 
