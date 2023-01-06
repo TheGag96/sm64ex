@@ -250,67 +250,69 @@ s32 update_sliding(struct MarioState *m, f32 stopSpeed) {
 
     s32 stopped = FALSE;
 
-    s16 intendedDYaw = m->intendedYaw - m->slideYaw;
-    f32 forward = coss(intendedDYaw);
-    f32 sideward = sins(intendedDYaw);
+    for (int i = 0; i < 4; i++) {
+        s16 intendedDYaw = m->intendedYaw - m->slideYaw;
+        f32 forward = coss(intendedDYaw);
+        f32 sideward = sins(intendedDYaw);
 
-    //! 10k glitch
-    if (forward < 0.0f && m->forwardVel >= 0.0f) {
-        forward *= 0.5f + 0.5f * m->forwardVel / 100.0f;
-    }
-
-    if (m->action == ACT_ROLL) {
-        accel = 4.0f;
-        lossFactor = 0.994f;
-    }
-    else {
-        switch (mario_get_floor_class(m)) {
-            case SURFACE_CLASS_VERY_SLIPPERY:
-                accel = 10.0f;
-                lossFactor = m->intendedMag / 32.0f * forward * 0.02f + 0.98f;
-                break;
-
-            case SURFACE_CLASS_SLIPPERY:
-                accel = 8.0f;
-                lossFactor = m->intendedMag / 32.0f * forward * 0.02f + 0.96f;
-                break;
-
-            default:
-                accel = 7.0f;
-                lossFactor = m->intendedMag / 32.0f * forward * 0.02f + 0.92f;
-                break;
-
-            case SURFACE_CLASS_NOT_SLIPPERY:
-                accel = 5.0f;
-                lossFactor = m->intendedMag / 32.0f * forward * 0.02f + 0.92f;
-                break;
+        //! 10k glitch
+        if (forward < 0.0f && m->forwardVel >= 0.0f) {
+            forward *= 0.5f + 0.5f * m->forwardVel / 100.0f;
         }
-    }
 
-    oldSpeed = sqrtf(m->slideVelX * m->slideVelX + m->slideVelZ * m->slideVelZ);
+        if (m->action == ACT_ROLL) {
+            accel = 4.0f;
+            lossFactor = 0.994f;
+        }
+        else {
+            switch (mario_get_floor_class(m)) {
+                case SURFACE_CLASS_VERY_SLIPPERY:
+                    accel = 10.0f;
+                    lossFactor = m->intendedMag / 32.0f * forward * 0.02f + 0.98f;
+                    break;
 
-    //! This is uses trig derivatives to rotate Mario's speed.
-    // In vanilla, it was slightly off/asymmetric since it uses the new X speed, but the old
-    // Z speed. I've gone and fixed it here.
-    angleChange  = (m->intendedMag / 32.0f) * (m->action == ACT_ROLL ? 0.6f : 1.0f),
-    modSlideVelX = m->slideVelZ * angleChange * sideward * 0.05f,
-    modSlideVelZ = m->slideVelX * angleChange * sideward * 0.05f;
+                case SURFACE_CLASS_SLIPPERY:
+                    accel = 8.0f;
+                    lossFactor = m->intendedMag / 32.0f * forward * 0.02f + 0.96f;
+                    break;
 
-    m->slideVelX += modSlideVelX;
-    m->slideVelZ -= modSlideVelZ;
+                default:
+                    accel = 1.5f;
+                    lossFactor = m->intendedMag / 32.0f * forward * 0.02f + 0.97f;
+                    break;
 
-    newSpeed = sqrtf(m->slideVelX * m->slideVelX + m->slideVelZ * m->slideVelZ);
+                case SURFACE_CLASS_NOT_SLIPPERY:
+                    accel = 5.0f;
+                    lossFactor = m->intendedMag / 32.0f * forward * 0.02f + 0.92f;
+                    break;
+            }
+        }
 
-    if (oldSpeed > 0.0f && newSpeed > 0.0f) {
-        m->slideVelX = m->slideVelX * oldSpeed / newSpeed;
-        m->slideVelZ = m->slideVelZ * oldSpeed / newSpeed;
-    }
+        oldSpeed = sqrtf(m->slideVelX * m->slideVelX + m->slideVelZ * m->slideVelZ);
 
-    update_sliding_angle(m, accel, lossFactor);
+        //! This is uses trig derivatives to rotate Mario's speed.
+        // In vanilla, it was slightly off/asymmetric since it uses the new X speed, but the old
+        // Z speed. I've gone and fixed it here.
+        angleChange  = (m->intendedMag / 32.0f) * (m->action == ACT_ROLL ? 0.6f : 1.0f),
+        modSlideVelX = m->slideVelZ * angleChange * sideward * 0.05f,
+        modSlideVelZ = m->slideVelX * angleChange * sideward * 0.05f;
 
-    if (!mario_floor_is_slope(m) && m->forwardVel * m->forwardVel < stopSpeed * stopSpeed) {
-        mario_set_forward_vel(m, 0.0f);
-        stopped = TRUE;
+        m->slideVelX += modSlideVelX;
+        m->slideVelZ -= modSlideVelZ;
+
+        newSpeed = sqrtf(m->slideVelX * m->slideVelX + m->slideVelZ * m->slideVelZ);
+
+        if (oldSpeed > 0.0f && newSpeed > 0.0f) {
+            m->slideVelX = m->slideVelX * oldSpeed / newSpeed;
+            m->slideVelZ = m->slideVelZ * oldSpeed / newSpeed;
+        }
+
+        update_sliding_angle(m, accel, lossFactor);
+
+        if (!mario_floor_is_slope(m) && m->forwardVel * m->forwardVel < stopSpeed * stopSpeed) {
+            mario_set_forward_vel(m, 0.0f);
+            stopped = TRUE;
+        }
     }
 
     return stopped;
@@ -370,13 +372,15 @@ void apply_slope_accel(struct MarioState *m) {
 s32 apply_landing_accel(struct MarioState *m, f32 frictionFactor) {
     s32 stopped = FALSE;
 
-    apply_slope_accel(m);
+    for (int i = 0; i < 4; i++) {
+        apply_slope_accel(m);
 
-    if (!mario_floor_is_slope(m)) {
-        m->forwardVel *= frictionFactor;
-        if (m->forwardVel * m->forwardVel < 1.0f) {
-            mario_set_forward_vel(m, 0.0f);
-            stopped = TRUE;
+        if (!mario_floor_is_slope(m)) {
+            m->forwardVel *= frictionFactor;
+            if (m->forwardVel * m->forwardVel < 1.0f) {
+                mario_set_forward_vel(m, 0.0f);
+                stopped = TRUE;
+            }
         }
     }
 
@@ -387,77 +391,84 @@ void update_shell_speed(struct MarioState *m) {
     f32 maxTargetSpeed;
     f32 targetSpeed;
 
-    if (m->floorHeight < m->waterLevel) {
-        m->floorHeight = m->waterLevel;
-        m->floor = &gWaterSurfacePseudoFloor;
-        m->floor->originOffset = m->waterLevel; //! Negative origin offset
-    }
+    for (int i = 0; i < 4; i++) {
+        if (m->floorHeight < m->waterLevel) {
+            m->floorHeight = m->waterLevel;
+            m->floor = &gWaterSurfacePseudoFloor;
+            m->floor->originOffset = m->waterLevel; //! Negative origin offset
+        }
 
-    if (m->floor != NULL && m->floor->type == SURFACE_SLOW) {
-        maxTargetSpeed = 48.0f;
-    } else {
-        maxTargetSpeed = 64.0f;
-    }
+        if (m->floor != NULL && m->floor->type == SURFACE_SLOW) {
+            maxTargetSpeed = 48.0f;
+        } else {
+            maxTargetSpeed = 64.0f;
+        }
 
-    targetSpeed = m->intendedMag * 2.0f;
-    if (targetSpeed > maxTargetSpeed) {
-        targetSpeed = maxTargetSpeed;
-    }
-    if (targetSpeed < 24.0f) {
-        targetSpeed = 24.0f;
-    }
+        targetSpeed = m->intendedMag * 2.0f;
+        if (targetSpeed > maxTargetSpeed) {
+            targetSpeed = maxTargetSpeed;
+        }
+        if (targetSpeed < 24.0f) {
+            targetSpeed = 24.0f;
+        }
 
-    if (m->forwardVel <= 0.0f) {
-        m->forwardVel += 1.1f;
-    } else if (m->forwardVel <= targetSpeed) {
-        m->forwardVel += 1.1f - m->forwardVel / 58.0f;
-    } else if (m->floor->normal.y >= 0.95f) {
-        m->forwardVel -= 1.0f;
+        if (m->forwardVel <= 0.0f) {
+            m->forwardVel += 1.1f;
+        } else if (m->forwardVel <= targetSpeed) {
+            m->forwardVel += 1.1f - m->forwardVel / 58.0f;
+        } else if (m->floor != NULL && m->floor->normal.y >= 0.95f) {
+            m->forwardVel -= 1.0f;
+        }
+
+        //! No backward speed cap (shell hyperspeed)
+        if (m->forwardVel > 64.0f) {
+            m->forwardVel = 64.0f;
+        }
+
+        m->faceAngle[1] =
+            m->intendedYaw - approach_s32((s16)(m->intendedYaw - m->faceAngle[1]), 0, 0x800, 0x800);
+
+        apply_slope_accel(m);
     }
-
-    //! No backward speed cap (shell hyperspeed)
-    if (m->forwardVel > 64.0f) {
-        m->forwardVel = 64.0f;
-    }
-
-    m->faceAngle[1] =
-        m->intendedYaw - approach_s32((s16)(m->intendedYaw - m->faceAngle[1]), 0, 0x800, 0x800);
-
-    apply_slope_accel(m);
 }
 
 s32 apply_slope_decel(struct MarioState *m, f32 decelCoef) {
     f32 decel;
     s32 stopped = FALSE;
 
-    switch (mario_get_floor_class(m)) {
-        case SURFACE_CLASS_VERY_SLIPPERY:
-            decel = decelCoef * 0.2f;
-            break;
-        case SURFACE_CLASS_SLIPPERY:
-            decel = decelCoef * 0.7f;
-            break;
-        default:
-            decel = decelCoef * 2.0f;
-            break;
-        case SURFACE_CLASS_NOT_SLIPPERY:
-            decel = decelCoef * 3.0f;
-        break;
+    for (int i = 0; i < 4; i++) {
+        switch (mario_get_floor_class(m)) {
+            case SURFACE_CLASS_VERY_SLIPPERY:
+                decel = decelCoef * 0.2f;
+                break;
+            case SURFACE_CLASS_SLIPPERY:
+                decel = decelCoef * 0.7f;
+                break;
+            default:
+                decel = decelCoef * 2.0f;
+                break;
+            case SURFACE_CLASS_NOT_SLIPPERY:
+                decel = decelCoef * 3.0f;
+                break;
+        }
+
+        if ((m->forwardVel = approach_f32(m->forwardVel, 0.0f, decel, decel)) == 0.0f) {
+            stopped = TRUE;
+        }
+
+        apply_slope_accel(m);
     }
 
-    if ((m->forwardVel = approach_f32(m->forwardVel, 0.0f, decel, decel)) == 0.0f) {
-        stopped = TRUE;
-    }
-
-    apply_slope_accel(m);
     return stopped;
 }
 
 s32 update_decelerating_speed(struct MarioState *m) {
     s32 stopped = FALSE;
 
-    if ((m->forwardVel = approach_f32(m->forwardVel, 0.0f, 1.0f, 1.0f)) == 0.0f) {
-        stopped = TRUE;
+    for (int i = 0; i < 4; i++) {
+        if ((m->forwardVel = approach_f32(m->forwardVel, 0.0f, 1.0f, 1.0f)) == 0.0f) {
+            stopped = TRUE;
+        }
     }
 
     mario_set_forward_vel(m, m->forwardVel);
@@ -479,54 +490,58 @@ void update_walking_speed(struct MarioState *m) {
     f32 hardSpeedCap = 105;
     f32 decayFactor;
 
-    if (m->floor != NULL && m->floor->type == SURFACE_SLOW) {
-        maxTargetSpeed = 24.0f;
-    } else {
-        maxTargetSpeed = 32.0f;
-    }
-
-    targetSpeed = m->intendedMag < maxTargetSpeed ? m->intendedMag : maxTargetSpeed;
-
-    if (m->quicksandDepth > 10.0f) {
-        targetSpeed *= 6.25 / m->quicksandDepth;
-    }
-
-    if (m->forwardVel <= 8.0f) {
-        m->forwardVel = min(m->intendedMag, 8.0);  // Same fix as Melee dashback (by Kaze)
-    }
-
-    // instead of a hard walk speed cap, going over this new firm speed cap makes you slow down to it twice as fast
-    decayFactor = m->forwardVel > firmSpeedCap ? 2.0f : 1.0f;
-
-    if (m->forwardVel <= 0.0f) {
-        m->forwardVel += 1.1f;
-    } else if (m->forwardVel <= targetSpeed) {
-        m->forwardVel += 1.1f - m->forwardVel / 43.0f;
-    } else if (m->floor->normal.y >= 0.95f) {
-        m->forwardVel -= decayFactor;
-    } else {
-        // reintroduce the old hardcap for the weird slopes where you kind of just maintain your speed
-        if (m->forwardVel > firmSpeedCap) {
-            m->forwardVel = firmSpeedCap;
+    for (int i = 0; i < 4; i++) {
+        if (m->floor != NULL && m->floor->type == SURFACE_SLOW) {
+            maxTargetSpeed = 24.0f;
+        } else {
+            maxTargetSpeed = 32.0f;
         }
-    }
 
-    // still keep a high hard cap as a failsafe
-    if (m->forwardVel > hardSpeedCap) {
-        m->forwardVel = hardSpeedCap;
-    }
+        targetSpeed = m->intendedMag < maxTargetSpeed ? m->intendedMag : maxTargetSpeed;
 
-    if (analog_stick_held_back(m)) {
-        m->faceAngle[1] = m->intendedYaw;
+        if (m->quicksandDepth > 10.0f) {
+            targetSpeed *= 6.25 / m->quicksandDepth;
+        }
+
+        if (m->forwardVel <= 8.0f) {
+            m->forwardVel = min(m->intendedMag, 8.0);  // Same fix as Melee dashback (by Kaze)
+        }
+
+        // instead of a hard walk speed cap, going over this new firm speed cap makes you slow down to it twice as fast
+        decayFactor = m->forwardVel > firmSpeedCap ? 2.0f : 1.0f;
+
+        if (m->forwardVel <= 0.0f) {
+            m->forwardVel += 1.1f;
+        } else if (m->forwardVel <= targetSpeed) {
+            m->forwardVel += 1.1f - m->forwardVel / 43.0f;
+        } else if (m->floor != NULL && m->floor->normal.y >= 0.95f) {
+            m->forwardVel -= 6.0f;
+        } else {
+            // reintroduce the old hardcap for the weird slopes where you kind of just maintain your speed
+            if (m->forwardVel > firmSpeedCap) {
+                m->forwardVel = firmSpeedCap;
+            }
+        }
 
         if (m->forwardVel < 0) {
-            mario_set_forward_vel(m, -m->forwardVel);
+            m->forwardVel = 0;
         }
-    } else {
-        m->faceAngle[1] =
-            m->intendedYaw - approach_s32((s16)(m->intendedYaw - m->faceAngle[1]), 0, 0xC00, 0xC00);
-	}
-	apply_slope_accel(m);
+
+        if (m->forwardVel > hardSpeedCap) {
+            m->forwardVel = hardSpeedCap;
+        }
+
+        if (analog_stick_held_back(m)) {
+            m->faceAngle[1] = m->intendedYaw;
+
+            if (m->forwardVel < 0) {
+                mario_set_forward_vel(m, -m->forwardVel);
+            }
+        } else {
+            m->faceAngle[1] = m->intendedYaw - approach_s32((s16)(m->intendedYaw - m->faceAngle[1]), 0, 0x5dc, 0x5dc);
+        }
+        apply_slope_accel(m);
+    }
 }
 
 s32 should_begin_sliding(struct MarioState *m) {
@@ -875,6 +890,7 @@ s32 act_walking(struct MarioState *m) {
     m->actionState = 0;
 
     vec3f_copy(startPos, m->pos);
+
     update_walking_speed(m);
 
     switch (perform_ground_step(m)) {
@@ -1675,7 +1691,7 @@ s32 stomach_slide_action(struct MarioState *m, u32 stopAction, u32 airAction, s3
         m->actionTimer++;
     }
 
-    if (update_sliding(m, 4.0f)) {
+    if (update_sliding(m, 1.0f)) {
         return set_mario_action(m, stopAction, 0);
     }
 
