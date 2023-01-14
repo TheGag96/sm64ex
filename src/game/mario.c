@@ -800,7 +800,7 @@ static u32 set_mario_action_airborne(struct MarioState *m, u32 action, u32 actio
         case ACT_BACKFLIP:
             m->marioObj->header.gfx.unk38.animID = -1;
             m->forwardVel = -16.0f;
-            set_mario_y_vel_based_on_fspeed(m, 62.0f, 0.0f);
+            set_mario_y_vel_based_on_fspeed(m, 70.0f, 0.0f);
             break;
 
         case ACT_TRIPLE_JUMP:
@@ -905,7 +905,7 @@ static u32 set_mario_action_airborne(struct MarioState *m, u32 action, u32 actio
             break;
 
         case ACT_WALL_SLIDE:
-            m->vel[1] = 0.0f;
+            m->vel[1] = -1.0f;
             break;
     }
 

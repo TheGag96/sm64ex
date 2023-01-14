@@ -564,9 +564,16 @@ void apply_gravity(struct MarioState *m) {
             }
         }
     } else if (m->action == ACT_WALL_SLIDE) {
-        m->vel[1] -= 2.0f;
-        if (m->vel[1] < -15.0f) {
-            m->vel[1] = -15.0f;
+        if (m->actionTimer < 3) {
+        }
+        else if (m->actionTimer == 3) {
+            m->vel[1] = -12.0f;
+        }
+        else {
+            m->vel[1] -= 2.0f;
+            if (m->vel[1] < -31.0f) {
+                m->vel[1] = -31.0f;
+            }
         }
     } else if (m->action == ACT_LAVA_BOOST || m->action == ACT_FALL_AFTER_STAR_GRAB) {
         m->vel[1] -= 3.2f;
@@ -629,15 +636,24 @@ void apply_vertical_wind(struct MarioState *m) {
     }
 }
 
+#define AIR_SPEED_LIMIT 80.0f
 s32 perform_air_step(struct MarioState *m, u32 stepArg) {
     Vec3f intendedPos;
     s32 i;
     s32 quarterStepResult;
     s32 stepResult = AIR_STEP_NONE;
+    f32 lateralSpeed;
 
     m->wall = NULL;
 
     for (i = 0; i < 4; i++) {
+        lateralSpeed = sqrtf(m->vel[0] * m->vel[0] + m->vel[2] + m->vel[2]);
+
+        if (lateralSpeed > 80.0f) {
+            m->vel[0] *= AIR_SPEED_LIMIT / lateralSpeed;
+            m->vel[2] *= AIR_SPEED_LIMIT / lateralSpeed;
+        }
+
         intendedPos[0] = m->pos[0] + m->vel[0] / 4.0f;
         intendedPos[1] = m->pos[1] + m->vel[1] / 4.0f;
         intendedPos[2] = m->pos[2] + m->vel[2] / 4.0f;

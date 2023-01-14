@@ -504,7 +504,7 @@ static s32 check_water_jump(struct MarioState *m) {
             m->vel[1] = 62.0f;
 
             if (m->heldObj == NULL) {
-                return set_mario_action(m, ACT_WATER_JUMP, 0);
+                return set_mario_action(m, ACT_JUMP, 0);
             } else {
                 return set_mario_action(m, ACT_HOLD_WATER_JUMP, 0);
             }
@@ -1324,7 +1324,7 @@ static s32 act_metal_water_jump(struct MarioState *m) {
     }
 
     if (update_metal_water_jump_speed(m)) {
-        return set_mario_action(m, ACT_WATER_JUMP, 1);
+        return set_mario_action(m, ACT_JUMP, 1);
     }
 
     play_metal_water_jumping_sound(m, FALSE);

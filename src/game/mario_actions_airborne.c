@@ -520,12 +520,23 @@ s32 act_backflip(struct MarioState *m) {
     }
 
     play_mario_sound(m, SOUND_ACTION_TERRAIN_JUMP, SOUND_MARIO_YAH_WAH_HOO);
-    common_air_action_step(m, ACT_BACKFLIP_LAND, MARIO_ANIM_BACKFLIP, 0);
+    common_air_action_step(m, ACT_DOUBLE_JUMP_LAND, m->actionState == 0 ? MARIO_ANIM_BACKWARD_SPINNING : MARIO_ANIM_GENERAL_FALL, 0);
 
-    if (m->action == ACT_BACKFLIP_LAND) {
-        queue_rumble_data(5, 40);
+    if (m->actionState == 0 && m->marioObj->header.gfx.unk38.animFrame == 4) {
+        play_sound(SOUND_ACTION_SPIN, m->marioObj->header.gfx.cameraToObject);
     }
-    play_flip_sounds(m, 2, 3, 17);
+
+    if (m->actionState == 0 && m->marioObj->header.gfx.unk38.animFrame == 2) {
+        m->actionState = 1;
+    }
+
+    // if (m->action == ACT_DOUBLE_JUMP_LAND) {
+    //     queue_rumble_data(5, 40);
+    // }
+    // play_flip_sounds(m, 2, 3, 17);
+
+    printf("rollout: %d, %d\n", m->actionState, m->marioObj->header.gfx.unk38.animFrame);
+
     return FALSE;
 }
 
@@ -1368,7 +1379,7 @@ s32 act_air_hit_wall(struct MarioState *m) {
 
 s32 act_wall_slide(struct MarioState *m) {
     if (m->input & INPUT_A_PRESSED) {
-        m->vel[1] = 52.0f;
+        m->vel[1] = 62.0f;
         // m->faceAngle[1] += 0x8000;
         return set_mario_action(m, ACT_WALL_KICK_AIR, 0);
     }
@@ -1395,12 +1406,14 @@ s32 act_wall_slide(struct MarioState *m) {
         return set_mario_action(m, ACT_FREEFALL, 0);
     }
 
+    m->actionTimer++;
+
     return FALSE;
 }
 
 s32 act_forward_rollout(struct MarioState *m) {
     if (m->actionState == 0) {
-        m->vel[1] = 30.0f;
+        m->vel[1] = m->actionArg == 1 ? 38.0f : 30.0f; // Sunshine dive recover
         m->actionState = 1;
     }
 
@@ -1477,6 +1490,8 @@ s32 act_backward_rollout(struct MarioState *m) {
     if (m->actionState == 1 && m->marioObj->header.gfx.unk38.animFrame == 2) {
         m->actionState = 2;
     }
+
+    printf("rollout: %d, %d\n", m->actionState, m->marioObj->header.gfx.unk38.animFrame);
     return FALSE;
 }
 

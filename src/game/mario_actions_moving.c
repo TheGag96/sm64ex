@@ -232,7 +232,7 @@ void update_sliding_angle(struct MarioState *m, f32 accel, f32 lossFactor) {
         m->slideVelZ = m->slideVelZ * 100.0f / m->forwardVel;
     }
 
-    if (m->action == ACT_ROLL) {
+    if (m->action != ACT_ROLL) {
         if (newFacingDYaw < -0x4000 || newFacingDYaw > 0x4000) {
             m->forwardVel *= -1.0f;
         }
@@ -531,17 +531,20 @@ void update_walking_speed(struct MarioState *m) {
             m->forwardVel = hardSpeedCap;
         }
 
-        if (analog_stick_held_back(m)) {
-            m->faceAngle[1] = m->intendedYaw;
+        // if (analog_stick_held_back(m)) {
+        //     m->faceAngle[1] = m->intendedYaw;
 
-            if (m->forwardVel < 0) {
-                mario_set_forward_vel(m, -m->forwardVel);
-            }
-        } else {
+        //     if (m->forwardVel < 0) {
+        //         mario_set_forward_vel(m, -m->forwardVel);
+        //     }
+        // } else {
             m->faceAngle[1] = m->intendedYaw - approach_s32((s16)(m->intendedYaw - m->faceAngle[1]), 0, 0x5dc, 0x5dc);
-        }
+        // }
+
         apply_slope_accel(m);
     }
+
+    printf("Speed: %f, angle: %04X\n", m->forwardVel, m->faceAngle[1]);
 }
 
 s32 should_begin_sliding(struct MarioState *m) {
@@ -1716,10 +1719,15 @@ s32 act_hold_stomach_slide(struct MarioState *m) {
 }
 
 s32 act_dive_slide(struct MarioState *m) {
+    s32 actionArg = 0;
     if (!(m->input & INPUT_ABOVE_SLIDE) && (m->input & INPUT_A_PRESSED)) {
         queue_rumble_data(5, 80);
+        if (m->forwardVel > 15.0f) {
+            actionArg = 1;
+            m->forwardVel = 55.0f;
+        }
         return set_mario_action(m, m->forwardVel > 0.0f ? ACT_FORWARD_ROLLOUT : ACT_BACKWARD_ROLLOUT,
-                                0);
+                                actionArg);
     }
 
     play_mario_landing_sound_once(m, SOUND_ACTION_TERRAIN_BODY_HIT_GROUND);
